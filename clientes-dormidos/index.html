@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recuperador de clientes dormidos</title>
+<meta name="claude:search" content="Herramienta gratis para dueños de negocio: pegas la lista de clientes que ya no regresaron y arma un mensaje personal de WhatsApp para cada uno, con botón para mandarlo y marcador de cuántos regresaron. Fondo oscuro con verde, pensada para celular. Parecida a un CRM sencillo o una campaña de reactivación.">
+<meta name="description" content="Pega tu lista de clientes que no han regresado y mándales un mensaje personal por WhatsApp con un toque.">
+<style>
+:root{--fondo:#0d1110;--tarj:#161c1a;--borde:#26302c;--txt:#eef3f0;--suave:#9aa8a2;--verde:#1fc95c;--verde2:#123C32;--rojo:#ff5a5a;--amar:#ffc93c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.envol{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:10px 0 6px}
+.chip{display:inline-block;background:var(--verde2);color:var(--verde);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;letter-spacing:.3px}
+h1{font-size:28px;line-height:1.15;margin:12px 0 8px}
+h1 b{color:var(--verde)}
+.sub{color:var(--suave);margin:0 0 6px}
+.priv{font-size:13px;color:var(--suave);margin-top:8px}
+.paso{background:var(--tarj);border:1px solid var(--borde);border-radius:18px;padding:18px 16px;margin-top:16px}
+.paso h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#062012;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ayuda{color:var(--suave);font-size:14px;margin:2px 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:170px;resize:vertical;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);border-color:transparent}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sug button{background:#0f1513;border:1px solid var(--borde);color:var(--txt);border-radius:99px;padding:7px 12px;font-size:13px;cursor:pointer}
+.sug button:active{background:var(--verde2)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 17px system-ui,sans-serif;cursor:pointer;margin-top:14px}
+.btn.prin{background:var(--verde);color:#062012}
+.btn.sec{background:transparent;color:var(--verde);border:1px solid var(--verde)}
+.btn.chico{display:inline-block;width:auto;padding:9px 14px;font-size:14px;margin:0}
+.enlace{background:none;border:0;color:var(--verde);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0}
+.aviso{background:#2a2410;border:1px solid #4a3f14;color:#ffe08a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.error{background:#2a1212;border-color:#552020;color:#ffb3b3}
+#resultado{display:none}
+.marcador{position:sticky;top:0;z-index:5;background:rgba(13,17,16,.94);backdrop-filter:blur(6px);padding:12px 0 10px;margin-top:16px;border-bottom:1px solid var(--borde)}
+.marc-txt{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.marc-txt span:last-child{color:var(--verde)}
+.barra{height:10px;background:#0f1513;border-radius:99px;overflow:hidden;margin-top:8px;border:1px solid var(--borde)}
+.barra i{display:block;height:100%;width:0;background:var(--verde);transition:width .4s}
+.dinero{font-size:13px;color:var(--suave);margin-top:6px}
+.dinero b{color:var(--amar)}
+.cliente{background:var(--tarj);border:1px solid var(--borde);border-radius:16px;padding:14px;margin-top:12px;transition:border-color .3s,opacity .3s}
+.cliente.enviado{border-color:#1b5a34}
+.cliente.volvio{border-color:var(--verde);background:#10261b}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nom{font-weight:800;font-size:17px}
+.tel{color:var(--suave);font-size:13px}
+.estado{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:#0f1513;color:var(--suave);white-space:nowrap}
+.enviado .estado{background:#123C32;color:var(--verde)}
+.volvio .estado{background:var(--verde);color:#062012}
+.msj{width:100%;min-height:150px;margin-top:10px;font-size:15px;background:#0f1513}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wa{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#06210f;text-decoration:none;font-weight:800;border-radius:12px;padding:13px;font-size:16px}
+.wa.seg{background:#0f1513;color:#25D366;border:1px solid #25D366}
+.mini{flex:1;background:#0f1513;border:1px solid var(--borde);color:var(--txt);border-radius:10px;padding:9px 6px;font-size:13px;cursor:pointer}
+.sin-tel{color:var(--rojo);font-size:13px;margin-top:6px}
+.consejos li{margin:6px 0;color:var(--suave);font-size:14px}
+.consejos b{color:var(--txt)}
+footer{text-align:center;color:var(--suave);font-size:13px;margin-top:28px}
+footer b{color:var(--txt)}
+.toast{white-space:nowrap;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--verde);color:#062012;font-weight:700;padding:11px 18px;border-radius:99px;transition:transform .3s;z-index:20}
+.toast.si{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="envol">
+<header>
+  <span class="chip">GRATIS · SIN INSTALAR NADA</span>
+  <h1>Recupera a tus <b>clientes dormidos</b></h1>
+  <p class="sub">Pega la lista de clientes que ya no regresaron. Te armo un mensaje personal para cada uno y lo mandas por WhatsApp con un toque.</p>
+  <p class="priv">🔒 Tu lista no sale de tu celular: todo se hace aquí mismo, nada se guarda en internet.</p>
+</header>
+
+<section class="paso">
+  <h2><span class="num">1</span> Tu negocio</h2>
+  <p class="ayuda">Para que el mensaje suene a ti, no a robot.</p>
+  <div class="fila">
+    <div><label for="negocio">Nombre del negocio</label><input id="negocio" placeholder="Ej. Dental Sonrisa"></div>
+    <div><label for="yo">Tu nombre</label><input id="yo" placeholder="Ej. Laura"></div>
+  </div>
+  <label for="giro">¿A qué te dedicas?</label>
+  <select id="giro">
+    <option value="dentista">Dentista</option>
+    <option value="spa">Spa, estética o uñas</option>
+    <option value="barberia">Barbería o salón</option>
+    <option value="veterinaria">Veterinaria</option>
+    <option value="consultorio">Consultorio o clínica</option>
+    <option value="taller">Taller mecánico</option>
+    <option value="tienda">Tienda o boutique</option>
+    <option value="restaurante">Restaurante o comida</option>
+    <option value="gimnasio">Gimnasio o clases</option>
+    <option value="inmobiliaria">Inmobiliaria</option>
+    <option value="otro">Otro negocio</option>
+  </select>
+  <div class="fila">
+    <div><label for="pais">País</label>
+      <select id="pais">
+        <option value="52">México (+52)</option><option value="57">Colombia (+57)</option><option value="51">Perú (+51)</option>
+        <option value="56">Chile (+56)</option><option value="54">Argentina (+54)</option><option value="593">Ecuador (+593)</option>
+        <option value="502">Guatemala (+502)</option><option value="503">El Salvador (+503)</option><option value="504">Honduras (+504)</option>
+        <option value="506">Costa Rica (+506)</option><option value="507">Panamá (+507)</option><option value="591">Bolivia (+591)</option>
+        <option value="595">Paraguay (+595)</option><option value="598">Uruguay (+598)</option><option value="58">Venezuela (+58)</option>
+        <option value="1809">Rep. Dominicana (+1 809)</option><option value="34">España (+34)</option><option value="1">EE. UU. (+1)</option>
+      </select></div>
+    <div><label for="trato">Cómo les hablas</label>
+      <select id="trato"><option value="tu">De tú (cercano)</option><option value="usted">De usted (formal)</option></select></div>
+  </div>
+</section>
+
+<section class="paso">
+  <h2><span class="num">2</span> Una razón para volver</h2>
+  <p class="ayuda">Es lo que más hace que regresen. Que sea algo que sí puedas dar y que tenga fecha límite.</p>
+  <input id="oferta" placeholder="Ej. 15% de descuento si vienes antes del viernes">
+  <div class="sug" id="sugerencias"></div>
+  <label for="valor">¿Cuánto te deja en promedio un cliente que regresa? (opcional)</label>
+  <input id="valor" type="number" inputmode="numeric" placeholder="Ej. 800">
+</section>
+
+<section class="paso">
+  <h2><span class="num">3</span> Pega tu lista</h2>
+  <p class="ayuda">Un cliente por renglón: <b>nombre, teléfono</b> y si quieres <b>qué le hiciste</b> y <b>cuándo vino</b>. Puedes copiarla tal cual de Excel, Google Sheets o tu libreta.</p>
+  <textarea id="lista" placeholder="Ana López, 55 1234 5678, limpieza dental, marzo
+Carlos Ruiz, 3311223344, resina, hace 8 meses
+María, 81 9876 5432"></textarea>
+  <button class="enlace" id="ejemplo" type="button">Llenar con un ejemplo para probar</button>
+  <div id="errLista"></div>
+  <button class="btn prin" id="armar" type="button">Armar mis mensajes ✨</button>
+</section>
+
+<section id="resultado">
+  <div class="marcador">
+    <div class="marc-txt"><span id="mTotal">0 clientes</span><span id="mEnv">0 enviados · 0 regresaron</span></div>
+    <div class="barra"><i id="mBarra"></i></div>
+    <div class="dinero" id="mDinero"></div>
+  </div>
+  <div class="aviso">📲 Toca <b>Mandar por WhatsApp</b>: se abre el chat con el mensaje ya escrito, solo le das enviar y regresas aquí. Cuando alguien te conteste o regrese, márcalo.</div>
+  <div id="clientes"></div>
+  <section class="paso consejos">
+    <h2>💡 Para que funcione mejor</h2>
+    <ul>
+      <li><b>Manda de 20 a 30 al día</b>, no todos de golpe: así WhatsApp no te marca como spam.</li>
+      <li><b>Mejores horas:</b> de 10 a 12 del día o de 6 a 8 de la noche.</li>
+      <li>Si no contestan en 2 días, toca <b>Seguimiento</b>: un segundo mensaje recupera casi tantos como el primero.</li>
+      <li>Los que más regresan son los que vinieron hace <b>3 a 12 meses</b>. Empieza por ellos.</li>
+      <li>Tu avance se queda guardado en este celular: puedes cerrar y seguir mañana.</li>
+    </ul>
+  </section>
+  <button class="btn sec" id="nueva" type="button">Empezar otra lista</button>
+</section>
+
+<footer>Herramienta gratis de <b>@ia.con.hector</b> · Automatiza tu negocio con IA</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const GUARDA="dormidos_v1";
+const GIROS={
+  dentista:{serv:"tu consulta",que:"revisión",sug:["Limpieza dental con 20% de descuento esta semana","Revisión gratis si agendas antes del viernes","Blanqueamiento a mitad de precio este mes"]},
+  spa:{serv:"tu tratamiento",que:"consentirte",sug:["15% en tu próximo tratamiento esta semana","Facial de regalo con tu próxima cita","2x1 en manicure hasta el sábado"]},
+  barberia:{serv:"tu corte",que:"corte",sug:["Corte con barba al precio de corte esta semana","Tu próximo corte con 20% de descuento","Lavado y peinado de regalo con tu cita"]},
+  veterinaria:{serv:"la consulta de tu mascota",que:"revisión de tu mascota",sug:["Revisión general gratis para tu mascota esta semana","Baño con 20% de descuento hasta el viernes","Desparasitación de regalo con tu próxima consulta"]},
+  consultorio:{serv:"tu consulta",que:"revisión",sug:["Consulta de seguimiento con 20% de descuento","Revisión gratis si agendas esta semana","Estudios con precio especial este mes"]},
+  taller:{serv:"el servicio de tu auto",que:"servicio",sug:["Revisión de 20 puntos gratis esta semana","Cambio de aceite con 15% de descuento","Lavado de regalo con tu próximo servicio"]},
+  tienda:{serv:"tu compra",que:"visita",sug:["15% en tu próxima compra hasta el domingo","Te aparto lo nuevo antes que a nadie","Envío gratis en tu siguiente pedido"]},
+  restaurante:{serv:"tu visita",que:"visita",sug:["Postre de regalo en tu próxima visita","Bebida gratis esta semana","10% en tu próximo pedido a domicilio"]},
+  gimnasio:{serv:"tus clases",que:"regreso",sug:["Tu regreso sin pagar inscripción este mes","Una semana gratis para que retomes","Clase de regalo para ti y un amigo"]},
+  inmobiliaria:{serv:"tu búsqueda de casa",que:"búsqueda",sug:["Te mando 3 opciones nuevas en tu zona","Avalúo gratis de tu propiedad este mes","Visita sin compromiso esta semana"]},
+  otro:{serv:"tu última visita",que:"visita",sug:["15% de descuento si regresas esta semana","Un regalo con tu próxima compra","Precio especial solo para clientes de antes"]}
+};
+let datos={clientes:[],cfg:{}};
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("si");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("si"),1800)}
+function guardar(){try{localStorage.setItem(GUARDA,JSON.stringify(datos))}catch(e){}}
+function cfgActual(){return{negocio:$("negocio").value.trim(),yo:$("yo").value.trim(),giro:$("giro").value,pais:$("pais").value,trato:$("trato").value,oferta:$("oferta").value.trim(),valor:parseFloat($("valor").value)||0}}
+function ponerSugerencias(){
+  const g=GIROS[$("giro").value]||GIROS.otro,c=$("sugerencias");c.innerHTML="";
+  g.sug.forEach(s=>{const b=document.createElement("button");b.type="button";b.textContent=s;b.onclick=()=>{$("oferta").value=s};c.appendChild(b)});
+}
+$("giro").addEventListener("change",ponerSugerencias);ponerSugerencias();
+
+function limpiarTel(t,pais){
+  let d=(t||"").replace(/\D/g,"");
+  if(!d)return"";
+  if(d.startsWith("00"))d=d.slice(2);
+  if(pais==="52"){
+    if(d.length===10)return"52"+d;
+    if(d.length===12&&d.startsWith("52"))return d;
+    if(d.length===13&&d.startsWith("521"))return"52"+d.slice(3);
+  }else if(pais==="54"){
+    if(d.startsWith("549"))return d;
+    if(d.startsWith("54"))return"549"+d.slice(2);
+    if(d.startsWith("0"))d=d.slice(1);
+    return"549"+d.replace(/^15/,"");
+  }else{
+    if(d.startsWith(pais)&&d.length>=pais.length+7)return d;
+    if(d.startsWith("0"))d=d.slice(1);
+    return pais+d;
+  }
+  return d.length>=11?d:pais+d;
+}
+
+function leerLista(txt,pais){
+  const out=[];
+  txt.split(/\r?\n/).forEach(l=>{
+    l=l.trim();if(!l)return;
+    let partes=l.split(/\t|;|,|\s+-\s+|\|/).map(s=>s.trim()).filter(Boolean);
+    let tel="",resto=[];
+    partes.forEach(p=>{const dig=p.replace(/\D/g,"");if(!tel&&dig.length>=8&&dig.length/p.replace(/\s/g,"").length>.7)tel=p;else resto.push(p)});
+    if(!tel){const m=l.match(/\+?\d[\d\s().-]{7,}\d/);if(m){tel=m[0];resto=l.replace(m[0]," ").split(/\t|;|,|\s+-\s+|\|/).map(s=>s.trim()).filter(Boolean)}}
+    const nombre=(resto[0]||"").replace(/^\d+[.)]\s*/,"");
+    if(!nombre&&!tel)return;
+    out.push({nombre:nombre||"",tel:limpiarTel(tel,pais),telVisto:tel,serv:resto[1]||"",cuando:resto[2]||"",estado:"nuevo"});
+  });
+  return out;
+}
+
+function primerNombre(n){const p=(n||"").trim().split(/\s+/)[0]||"";return p?p.charAt(0).toUpperCase()+p.slice(1).toLowerCase():""}
+function cuandoTxt(c){
+  if(!c)return"";c=c.trim();const l=c.toLowerCase();
+  if(/^hace\b/.test(l))return l;
+  if(/^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)/.test(l))return"desde "+l;
+  if(/^\d+\s*(mes|meses|año|años|semana|semanas)/.test(l))return"hace "+l;
+  return"desde "+c;
+}
+
+function mensaje(cl,cfg,i,seg){
+  const g=GIROS[cfg.giro]||GIROS.otro,u=cfg.trato==="usted";
+  const n=primerNombre(cl.nombre),hola=n?`¡Hola, ${n}!`:"¡Hola!";
+  const yo=cfg.yo&&cfg.negocio?`Soy ${cfg.yo}, de ${cfg.negocio}.`:cfg.negocio?`Te escribimos de ${cfg.negocio}.`:cfg.yo?`Soy ${cfg.yo}.`:"";
+  const yoU=u?yo.replace("Te escribimos","Le escribimos"):yo;
+  const serv=cl.serv?(u?`su ${cl.serv.toLowerCase()}`:`tu ${cl.serv.toLowerCase()}`):(u?g.serv.replace(/\btu\b/,"su").replace(/\btus\b/,"sus"):g.serv);
+  const cu=cuandoTxt(cl.cuando);
+  const of0=cfg.oferta.replace(/[.!]+$/,""),oferta=of0?(of0.charAt(0).toLowerCase()+of0.slice(1)+"."):"";
+  if(seg){
+    const s=u?[
+      `${hola} Solo para no dejarle sin respuesta 🙂 ${oferta?"Todavía tengo disponible: "+oferta+" ":""}¿Le aparto un lugar o prefiere que le escriba más adelante?`,
+      `${hola} Le escribo de nuevo de ${cfg.negocio||"nuestra parte"}. ${oferta?oferta+" ":""}Me quedan pocos espacios esta semana, ¿le guardo uno?`
+    ]:[
+      `${hola} Solo para no dejarte sin respuesta 🙂 ${oferta?"Todavía tengo disponible: "+oferta+" ":""}¿Te aparto un lugar o prefieres que te escriba más adelante?`,
+      `${hola} Te escribo de nuevo${cfg.negocio?" de "+cfg.negocio:""}. ${oferta?oferta+" ":""}Me quedan pocos espacios esta semana, ¿te guardo uno?`
+    ];
+    return s[i%s.length].replace(/\s+/g," ").trim();
+  }
+  const t=u?[
+    `${hola} ${yoU} Nos acordamos de usted: no le vemos ${cu||"hace un tiempo"} y queríamos saber cómo le fue con ${serv}. ${oferta?"Por ser cliente de antes: "+oferta+" ":""}¿Le aparto un espacio esta semana?`,
+    `${hola} ${yoU} Hace rato que no sabemos de usted${cu?" ("+cu.replace(/^desde /,"desde ")+")":""}. ${oferta?"Le guardé algo especial: "+oferta+" ":""}¿Le gustaría que le aparte un lugar?`,
+    `${hola} ${yoU} Estaba revisando a nuestros clientes y apareció su nombre 😊 ${oferta?"Para que regrese: "+oferta+" ":""}¿Qué día le queda mejor?`
+  ]:[
+    `${hola} ${yo} Nos acordamos de ti: no te vemos ${cu||"hace un tiempo"} y queríamos saber cómo te fue con ${serv}. ${oferta?"Por ser cliente de antes: "+oferta+" ":""}¿Te aparto un espacio esta semana?`,
+    `${hola} ${yo} Hace rato que no sabemos de ti${cu?" ("+cu+")":""} 🙌 ${oferta?"Te guardé algo especial: "+oferta+" ":""}¿Te gustaría que te aparte un lugar?`,
+    `${hola} ${yo} Estaba revisando a nuestros clientes y apareció tu nombre 😊 ${oferta?"Para que regreses: "+oferta+" ":""}¿Qué día te queda mejor?`
+  ];
+  return t[i%t.length].replace(/\s+/g," ").replace(/ \./g,".").trim();
+}
+
+function enlaceWa(cl,txt){return"https://wa.me/"+cl.tel+"?text="+encodeURIComponent(txt)}
+
+function pintarMarcador(){
+  const c=datos.clientes,env=c.filter(x=>x.estado!=="nuevo").length,vol=c.filter(x=>x.estado==="volvio").length;
+  $("mTotal").textContent=c.length+(c.length===1?" cliente":" clientes");
+  $("mEnv").textContent=env+(env===1?" enviado · ":" enviados · ")+vol+(vol===1?" regresó":" regresaron");
+  $("mBarra").style.width=(c.length?env/c.length*100:0)+"%";
+  const v=datos.cfg.valor||0;
+  $("mDinero").innerHTML=v?`Si regresa 1 de cada 5, son <b>$${Math.round(c.length/5*v).toLocaleString("es-MX")}</b> que hoy no estás cobrando.${vol?` Ya recuperaste <b>$${(vol*v).toLocaleString("es-MX")}</b>.`:""}`:"";
+}
+
+function pintar(){
+  const caja=$("clientes");caja.innerHTML="";
+  datos.clientes.forEach((cl,i)=>{
+    if(cl.msj==null)cl.msj=mensaje(cl,datos.cfg,i,false);
+    const d=document.createElement("div");
+    d.className="cliente"+(cl.estado==="enviado"||cl.estado==="seguimiento"?" enviado":"")+(cl.estado==="volvio"?" volvio":"");
+    const est={nuevo:"Sin mandar",enviado:"Enviado ✓",seguimiento:"Seguimiento ✓",volvio:"¡Regresó! 🎉"}[cl.estado];
+    d.innerHTML=`<div class="cab"><div><div class="nom"></div><div class="tel"></div></div><span class="estado">${est}</span></div>
+      <textarea class="msj" aria-label="Mensaje"></textarea>
+      ${cl.tel?"":`<div class="sin-tel">⚠️ No encontré el teléfono de este cliente. Agrégalo en la lista y vuelve a armar.</div>`}
+      <div class="acc">
+        ${cl.tel?`<a class="wa" target="_blank" rel="noopener">💬 Mandar por WhatsApp</a>`:""}
+        ${cl.tel&&cl.estado!=="nuevo"&&cl.estado!=="volvio"?`<a class="wa seg" target="_blank" rel="noopener">🔁 Mandar seguimiento</a>`:""}
+        <button class="mini" data-a="copiar">📋 Copiar</button>
+        <button class="mini" data-a="volvio">${cl.estado==="volvio"?"↩️ Deshacer":"🎉 Regresó"}</button>
+        <button class="mini" data-a="quitar">🗑️ Quitar</button>
+      </div>`;
+    d.querySelector(".nom").textContent=cl.nombre||"Cliente sin nombre";
+    d.querySelector(".tel").textContent=cl.tel?"+"+cl.tel:(cl.telVisto||"");
+    const ta=d.querySelector(".msj");ta.value=cl.msj;const alto=()=>{ta.style.height="auto";ta.style.height=(ta.scrollHeight+4)+"px"};requestAnimationFrame(alto);ta.addEventListener("input",alto);
+    const wa=d.querySelector(".wa:not(.seg)"),sg=d.querySelector(".wa.seg");
+    const act=()=>{if(wa)wa.href=enlaceWa(cl,cl.msj)};act();
+    if(sg)sg.href=enlaceWa(cl,mensaje(cl,datos.cfg,i,true));
+    ta.addEventListener("input",()=>{cl.msj=ta.value;act();guardar()});
+    if(wa)wa.addEventListener("click",()=>{if(cl.estado==="nuevo"){cl.estado="enviado";guardar();setTimeout(()=>{pintar();pintarMarcador()},400)}});
+    if(sg)sg.addEventListener("click",()=>{cl.estado="seguimiento";guardar();setTimeout(()=>{pintar();pintarMarcador()},400)});
+    d.querySelectorAll(".mini").forEach(b=>b.addEventListener("click",()=>{
+      const a=b.dataset.a;
+      if(a==="copiar"){const fin=()=>toast("Mensaje copiado");if(navigator.clipboard)navigator.clipboard.writeText(cl.msj).then(fin,()=>{ta.select();document.execCommand("copy");fin()});else{ta.select();document.execCommand("copy");fin()}}
+      if(a==="volvio"){cl.estado=cl.estado==="volvio"?"enviado":"volvio";if(cl.estado==="volvio")toast("¡Un cliente de regreso! 🎉");guardar();pintar();pintarMarcador()}
+      if(a==="quitar"){datos.clientes.splice(i,1);guardar();pintar();pintarMarcador()}
+    }));
+    caja.appendChild(d);
+  });
+}
+
+function mostrarResultado(){ $("resultado").style.display="block";pintar();pintarMarcador() }
+
+$("ejemplo").onclick=()=>{
+  if(!$("negocio").value)$("negocio").value="Dental Sonrisa";
+  if(!$("yo").value)$("yo").value="Laura";
+  if(!$("oferta").value)$("oferta").value=(GIROS[$("giro").value]||GIROS.otro).sug[0];
+  if(!$("valor").value)$("valor").value=800;
+  $("lista").value="Ana López, 55 1234 5678, limpieza dental, marzo\nCarlos Ruiz, 3311223344, resina, hace 8 meses\nMaría Fernanda\t81 9876 5432\tblanqueamiento\t6 meses\nJorge Méndez - 222 333 4455 - extracción";
+};
+
+$("armar").onclick=()=>{
+  const cfg=cfgActual(),l=leerLista($("lista").value,cfg.pais),e=$("errLista");e.innerHTML="";
+  if(!l.length){e.innerHTML='<div class="aviso error">Pega al menos un cliente con su teléfono, uno por renglón.</div>';return}
+  datos={cfg,clientes:l};guardar();mostrarResultado();
+  const sin=l.filter(x=>!x.tel).length;
+  if(sin)toast(sin+" sin teléfono: revísalos");else toast(l.length+" mensajes listos");
+  $("resultado").scrollIntoView({behavior:"smooth"});
+};
+
+$("nueva").onclick=()=>{const b=$("nueva");if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Toca otra vez para borrar la lista";setTimeout(()=>{delete b.dataset.ok;b.textContent="Empezar otra lista"},4000);return}delete b.dataset.ok;b.textContent="Empezar otra lista";{datos={clientes:[],cfg:{}};guardar();$("resultado").style.display="none";$("lista").value="";window.scrollTo({top:0,behavior:"smooth"})}};
+
+try{
+  const g=JSON.parse(localStorage.getItem(GUARDA)||"null");
+  if(g&&g.clientes&&g.clientes.length){
+    datos=g;const c=g.cfg||{};
+    ["negocio","yo","giro","pais","trato","oferta"].forEach(k=>{if(c[k]!=null)$(k).value=c[k]});
+    if(c.valor)$("valor").value=c.valor;ponerSugerencias();mostrarResultado();
+  }
+}catch(e){}
+})();
+</script>
+</body>
+</html>
