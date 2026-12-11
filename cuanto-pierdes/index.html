@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Cuánto dinero pierdes por contestar tarde?</title>
+<meta name="description" content="Pon cuántos mensajes te llegan, cuánto vale una venta y en cuánto tiempo contestas: te digo cuánto dinero se te va al mes y cómo recuperarlo.">
+<style>
+:root{--fondo:#0d1110;--tarj:#161c1a;--borde:#26302c;--txt:#eef3f0;--suave:#9aa8a2;--verde:#1fc95c;--verde2:#123C32;--rojo:#ff4b5c;--amar:#ffc93c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.envol{max-width:600px;margin:0 auto;padding:22px 16px 80px}
+header{text-align:center}
+.chip{display:inline-block;background:var(--verde2);color:var(--verde);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px}
+h1{font-size:28px;line-height:1.15;margin:12px 0 8px}
+h1 b{color:var(--rojo)}
+.sub{color:var(--suave);margin:0}
+.caja{background:var(--tarj);border:1px solid var(--borde);border-radius:18px;padding:18px 16px;margin-top:16px}
+label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;margin:16px 0 8px;gap:10px}
+label:first-child{margin-top:0}
+label output{color:var(--verde);font-size:20px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--verde);height:30px}
+input[type=number]{width:100%;background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:12px;font:inherit;font-size:18px}
+.tiempos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tiempos button{background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:11px 4px;font:600 14px system-ui,sans-serif;cursor:pointer}
+.tiempos button.si{background:var(--verde2);border-color:var(--verde);color:var(--verde)}
+.nota{color:var(--suave);font-size:13px;margin-top:6px}
+details{margin-top:14px;color:var(--suave);font-size:14px}
+summary{cursor:pointer}
+.resultado{background:linear-gradient(180deg,#3a1015,#1d0b0e);border:1px solid #6a2029;border-radius:20px;padding:22px 16px;margin-top:16px;text-align:center}
+.res-et{font-weight:700;color:#ffb3bb}
+.res-num{font-size:clamp(42px,13vw,64px);font-weight:900;color:var(--rojo);line-height:1.05;margin:6px 0;font-variant-numeric:tabular-nums}
+.res-sub{color:#ffd6da}
+.res-ano{margin-top:10px;font-size:14px;color:#ffb3bb}
+h2{font-size:19px;margin:26px 0 4px}
+.arreglo{display:flex;gap:12px;align-items:flex-start;background:var(--tarj);border:1px solid var(--borde);border-radius:16px;padding:14px;margin-top:10px}
+.ico{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--verde2)}
+.arreglo b{display:block}
+.arreglo p{margin:3px 0 0;color:var(--suave);font-size:14px}
+.rec{margin-left:auto;font-weight:900;color:var(--verde);white-space:nowrap;font-size:17px}
+.cta{display:block;text-align:center;background:var(--verde);color:#062012;text-decoration:none;font-weight:800;border-radius:14px;padding:16px;margin-top:22px;font-size:17px}
+.copiar{display:block;width:100%;background:transparent;border:1px solid var(--verde);color:var(--verde);border-radius:14px;padding:13px;font:700 15px system-ui,sans-serif;margin-top:10px;cursor:pointer}
+footer{text-align:center;color:var(--suave);font-size:13px;margin-top:26px}
+footer b{color:var(--txt)}
+</style>
+</head>
+<body>
+<div class="envol">
+<header>
+  <span class="chip">CALCULADORA GRATIS</span>
+  <h1>¿Cuánto dinero <b>pierdes</b> por contestar tarde?</h1>
+  <p class="sub">Mueve 3 datos de tu negocio y te digo cuánto se te va al mes… y cómo recuperarlo.</p>
+</header>
+
+<section class="caja">
+  <label for="msj">Mensajes de clientes al mes <output id="oMsj">100</output></label>
+  <input id="msj" type="range" min="10" max="1000" step="10" value="100">
+  <label for="venta">¿Cuánto vale una venta? (en pesos)</label>
+  <input id="venta" type="number" inputmode="numeric" value="1600" min="0">
+  <label>¿En cuánto tiempo contestas, normalmente?</label>
+  <div class="tiempos" id="tiempos"></div>
+  <details><summary>Ajuste avanzado (opcional)</summary>
+    <label for="tasa">Si contestaras al momento, ¿de cada 10 que te escriben, cuántos comprarían? <output id="oTasa">4.8</output></label>
+    <input id="tasa" type="range" min="1" max="9" step="0.1" value="4.8">
+  </details>
+</section>
+
+<section class="resultado" aria-live="polite">
+  <div class="res-et">Se te van al mes</div>
+  <div class="res-num" id="perdida">$0</div>
+  <div class="res-sub" id="detalle"></div>
+  <div class="res-ano" id="ano"></div>
+</section>
+
+<h2>Cómo recuperarlo</h2>
+<p class="nota">Lo que más dinero regresa va primero.</p>
+<div id="arreglos"></div>
+
+<button class="copiar" id="copiar" type="button">📋 Copiar mi resultado para compartir</button>
+<a class="cta" id="cta" href="https://ig.me/m/ia.con.hector" target="_blank" rel="noopener">🤖 Quiero que mi WhatsApp conteste solo</a>
+<p class="nota" style="text-align:center">Te abre mi Instagram: escríbeme <b>CONTESTADOR</b> y te digo cómo.</p>
+<p class="nota">Es una estimación: entre más tarda la respuesta, más se enfría el cliente y más fácil le compra a otro. Ajusta los datos a tu negocio.</p>
+
+<footer>Herramienta gratis de <b>@ia.con.hector</b> · Automatiza tu negocio con IA</footer>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+// cuánto del interés sigue vivo según el tiempo de respuesta
+const TIEMPOS=[["5 min",1],["30 min",.75],["1 hora",.65],["3 horas",.5],["6 horas",.4],["Al otro día",.25],["Más",.15]];
+let elegido=3;
+const caja=$("tiempos");
+TIEMPOS.forEach(([n],i)=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>{elegido=i;calc()};caja.appendChild(b)});
+const peso=n=>"$"+Math.round(n).toLocaleString("es-MX");
+let ultimo=0,anim=null;
+function contar(a,b){cancelAnimationFrame(anim);const t0=performance.now(),d=600;const paso=t=>{const u=Math.min(1,(t-t0)/d),e=1-Math.pow(1-u,3);$("perdida").textContent=peso(a+(b-a)*e);if(u<1)anim=requestAnimationFrame(paso)};anim=requestAnimationFrame(paso)}
+function calc(){
+  const m=+$("msj").value,v=Math.max(0,+$("venta").value||0),tasa=+$("tasa").value/10,f=TIEMPOS[elegido][1];
+  $("oMsj").textContent=m;$("oTasa").textContent=(+$("tasa").value).toFixed(1);
+  [...caja.children].forEach((b,i)=>b.classList.toggle("si",i===elegido));
+  const posibles=m*tasa,hoy=posibles*f,perdidas=posibles-hoy,dinero=perdidas*v;
+  contar(ultimo,dinero);ultimo=dinero;
+  $("detalle").textContent=f>=1?"¡Contestas rápido! Casi no pierdes por tiempo.":`De ${Math.round(posibles)} que te comprarían, ${Math.round(perdidas)} se van con otro por esperar.`;
+  $("ano").textContent=dinero>0?`En un año: ${peso(dinero*12)}`:"";
+  const A=[["⚡","Contestar en menos de 5 minutos","Aunque sea para decir “ya te paso precio”. Es lo que más regresa.",.6],
+           ["🌙","Mensaje de bienvenida a cualquier hora","Que nadie espere de noche ni en fin de semana: WhatsApp Business lo tiene gratis.",.25],
+           ["🔁","Escribirle al otro día al que no compró","Un “¿te lo aparto?” recupera a muchos que se enfriaron.",.15]];
+  $("arreglos").innerHTML=A.map(([i,t,p,k])=>`<div class="arreglo"><div class="ico">${i}</div><div><b>${t}</b><p>${p}</p></div><div class="rec">+${peso(dinero*k)}</div></div>`).join("");
+  try{localStorage.setItem("pierdes_v1",JSON.stringify({m,v,t:+$("tasa").value,e:elegido}))}catch(e){}
+}
+try{const g=JSON.parse(localStorage.getItem("pierdes_v1")||"null");if(g){$("msj").value=g.m;$("venta").value=g.v;$("tasa").value=g.t;elegido=g.e}}catch(e){}
+["msj","venta","tasa"].forEach(id=>$(id).addEventListener("input",calc));
+$("copiar").onclick=()=>{const t=`Hice la cuenta: por contestar tarde se me van ${$("perdida").textContent} al mes 😳 Calcula el tuyo gratis: ${location.href}`;
+  const ok=()=>{$("copiar").textContent="✅ Copiado, pégalo donde quieras"};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>prompt("Copia esto:",t));else prompt("Copia esto:",t)};
+calc();
+}
+</script>
+</body>
+</html>
