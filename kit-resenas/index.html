@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kit de reseñas de Google</title>
+<meta name="description" content="Pon el nombre de tu negocio y tu enlace de reseñas de Google: te hago el código QR, un cartel para imprimir, una tarjetita para la mesa y el mensaje de WhatsApp para pedir 5 estrellas.">
+<style>
+:root{--fondo:#0d1110;--tarj:#161c1a;--borde:#26302c;--txt:#eef3f0;--suave:#9aa8a2;--verde:#1fc95c;--verde2:#123C32;--rojo:#ff5a5a;--amar:#ffc93c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.envol{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:10px 0 6px}
+.chip{display:inline-block;background:var(--verde2);color:var(--verde);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;letter-spacing:.3px}
+h1{font-size:28px;line-height:1.15;margin:12px 0 8px}
+h1 b{color:var(--verde)}
+.sub{color:var(--suave);margin:0 0 6px}
+.priv{font-size:13px;color:var(--suave);margin-top:8px}
+.paso{background:var(--tarj);border:1px solid var(--borde);border-radius:18px;padding:18px 16px;margin-top:16px}
+.paso h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#062012;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ayuda{color:var(--suave);font-size:14px;margin:2px 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:150px;resize:vertical;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);border-color:transparent}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 17px system-ui,sans-serif;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.btn.prin{background:var(--verde);color:#062012}
+.btn.sec{background:transparent;color:var(--verde);border:1px solid var(--verde)}
+.enlace{background:none;border:0;color:var(--verde);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0}
+.aviso{background:#2a2410;border:1px solid #4a3f14;color:#ffe08a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.aviso.bien{background:#10261b;border-color:#1b5a34;color:#a8f0c2}
+.error{background:#2a1212;border-color:#552020;color:#ffb3b3}
+/* pasos dibujados del celular */
+.tira{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin:0 -4px}
+.tira::-webkit-scrollbar{height:6px}.tira::-webkit-scrollbar-thumb{background:var(--borde);border-radius:9px}
+.pcel{flex:0 0 200px;scroll-snap-align:start}
+.cel{background:#0a0e0d;border:2px solid #34403b;border-radius:22px;padding:10px 9px 12px;height:250px;position:relative;overflow:hidden}
+.cel:before{content:"";display:block;width:46px;height:5px;border-radius:9px;background:#34403b;margin:0 auto 8px}
+.pant{background:#f3f5f4;border-radius:12px;height:212px;padding:8px;color:#1d2522;font-size:11px;position:relative;overflow:hidden}
+.barra-b{display:flex;align-items:center;gap:6px;background:#fff;border-radius:99px;padding:6px 8px;box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:11px;color:#667}
+.barra-b .foto{margin-left:auto;width:20px;height:20px;border-radius:50%;background:#5b7cfa;color:#fff;display:grid;place-items:center;font-weight:800;font-size:11px}
+.mapa{height:120px;margin-top:8px;border-radius:10px;background:repeating-linear-gradient(45deg,#dfe9e3 0 10px,#e8f0eb 10px 20px);position:relative}
+.mapa:after{content:"📍";position:absolute;left:46%;top:36%;font-size:22px}
+.menu{background:#fff;border-radius:10px;padding:6px;margin-top:8px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.menu div{padding:6px 6px;border-radius:7px;color:#445}
+.boton-g{display:inline-block;background:#e7eefc;color:#1a56d6;border-radius:99px;padding:6px 10px;font-weight:700;margin:3px 2px}
+.toca{outline:3px solid var(--verde);outline-offset:1px;position:relative;animation:lat 1.4s infinite;border-radius:8px}
+@keyframes lat{0%,100%{outline-color:var(--verde)}50%{outline-color:rgba(31,201,92,.25)}}
+.dedo{position:absolute;background:var(--verde);color:#062012;font-weight:800;font-size:11px;border-radius:99px;padding:3px 8px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2}
+.pcel p{margin:8px 2px 0;font-size:14px}
+.pcel p b{color:var(--verde)}
+.pegar{display:flex;gap:8px}
+.pegar input{flex:1}
+.pegar button{flex:none;background:#0f1513;border:1px solid var(--verde);color:var(--verde);border-radius:12px;padding:0 14px;font:700 14px system-ui,sans-serif;cursor:pointer}
+#resultado{display:none}
+.lienzo{display:block;width:100%;height:auto;border-radius:12px;background:#fff;margin-top:6px}
+.tarjeta-prev{max-width:420px;margin:0 auto}
+.qr-chico{display:block;width:220px;max-width:70%;margin:6px auto 0;border-radius:12px;background:#fff}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acc .btn{margin-top:0;flex:1 1 100%}
+.mini{flex:1;background:#0f1513;border:1px solid var(--borde);color:var(--txt);border-radius:10px;padding:11px 6px;font-size:14px;cursor:pointer;text-align:center;text-decoration:none}
+.wa{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#06210f;text-decoration:none;font-weight:800;border-radius:12px;padding:13px;font-size:16px}
+.msj{width:100%;min-height:140px;margin-top:6px;font-size:15px}
+.consejos li{margin:8px 0;color:var(--suave);font-size:14px}
+.consejos b{color:var(--txt)}
+footer{text-align:center;color:var(--suave);font-size:13px;margin-top:28px}
+footer b{color:var(--txt)}
+.toast{white-space:nowrap;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--verde);color:#062012;font-weight:700;padding:11px 18px;border-radius:99px;transition:transform .3s;z-index:20}
+.toast.si{transform:translateX(-50%) translateY(0)}
+#zonaImpr{display:none}
+@media print{
+  @page{size:letter;margin:8mm}
+  html,body{background:#fff}
+  .envol,.toast{display:none!important}
+  #zonaImpr{display:block}
+  #zonaImpr img{display:block;width:100%;max-height:96vh;object-fit:contain;margin:0 auto;page-break-inside:avoid}
+  #zonaImpr.tarjetas img{width:78%;max-height:46vh;margin:0 auto 6mm}
+}
+</style>
+</head>
+<body>
+<div class="envol">
+<header>
+  <span class="chip">GRATIS · SIN INSTALAR NADA</span>
+  <h1>Consigue más <b>reseñas de 5 ⭐</b> en Google</h1>
+  <p class="sub">Pon tu enlace de reseñas y te hago el código QR, un cartel para pegar en tu negocio y el mensaje de WhatsApp para pedirlas.</p>
+  <p class="priv">🔒 Todo se hace aquí mismo en tu celular. Nada se sube a internet.</p>
+</header>
+
+<section class="paso">
+  <h2><span class="num">1</span> Tu negocio</h2>
+  <p class="ayuda">Así sale escrito en tu cartel.</p>
+  <label for="negocio">Nombre del negocio</label>
+  <input id="negocio" placeholder="Ej. Dental Sonrisa">
+  <label for="trato">Cómo le hablas a tus clientes</label>
+  <select id="trato"><option value="tu">De tú (cercano)</option><option value="usted">De usted (formal)</option></select>
+</section>
+
+<section class="paso">
+  <h2><span class="num">2</span> Tu enlace para pedir reseñas</h2>
+  <p class="ayuda">Es un enlace que te da Google gratis. Cuando tu cliente lo abre, le sale directo la ventanita para poner estrellas. Así lo sacas desde tu celular (desliza →):</p>
+  <div class="tira">
+    <div class="pcel">
+      <div class="cel"><div class="pant">
+        <div class="barra-b"><span>🔍 Busca aquí</span><span class="foto toca">L</span></div>
+        <div class="dedo" style="right:4px;top:40px">👆 toca tu foto</div>
+        <div class="mapa"></div>
+      </div></div>
+      <p><b>1.</b> Abre la app de <b>Google Maps</b> con la cuenta de tu negocio y toca <b>tu foto</b> (arriba a la derecha).</p>
+    </div>
+    <div class="pcel">
+      <div class="cel"><div class="pant">
+        <div class="menu">
+          <div>👤 Tu perfil</div>
+          <div class="toca">🏪 Tu perfil de Negocio</div>
+          <div>⚙️ Configuración</div>
+          <div>❓ Ayuda</div>
+        </div>
+        <div class="dedo" style="left:30px;top:150px">👆 toca aquí</div>
+      </div></div>
+      <p><b>2.</b> Toca <b>“Tu perfil de Negocio”</b>. Si no te sale, busca el nombre de tu negocio en Google estando con tu cuenta.</p>
+    </div>
+    <div class="pcel">
+      <div class="cel"><div class="pant">
+        <div style="font-weight:800;font-size:13px">Dental Sonrisa</div>
+        <div style="color:#667">⭐ 4.8 · Dentista</div>
+        <div style="margin-top:8px"><span class="boton-g">Editar perfil</span><span class="boton-g">Promocionar</span><span class="boton-g toca">Pedir reseñas</span><span class="boton-g">Rendimiento</span></div>
+        <div class="dedo" style="left:56px;top:122px">👆 toca aquí</div>
+      </div></div>
+      <p><b>3.</b> Toca <b>“Pedir reseñas”</b>. A veces dice <b>“Obtener más reseñas”</b>. Si no lo ves, desliza los botones hacia un lado.</p>
+    </div>
+    <div class="pcel">
+      <div class="cel"><div class="pant">
+        <div style="font-weight:800;font-size:13px;margin-bottom:6px">Consigue más reseñas</div>
+        <div style="background:#fff;border-radius:8px;padding:7px;color:#667;font-size:10px;word-break:break-all">https://g.page/r/Cab12.../review</div>
+        <div style="margin-top:10px"><span class="boton-g toca">📋 Copiar enlace</span><span class="boton-g">Compartir</span></div>
+        <div class="dedo" style="left:10px;top:100px">👆 toca aquí</div>
+      </div></div>
+      <p><b>4.</b> Toca <b>“Copiar enlace”</b> (o “Compartir”) y <b>pégalo aquí abajo</b>.</p>
+    </div>
+  </div>
+  <label for="link">Pega aquí tu enlace</label>
+  <div class="pegar"><input id="link" inputmode="url" autocomplete="off" placeholder="https://g.page/r/.../review"><button type="button" id="btnPegar">Pegar</button></div>
+  <div id="estadoLink"></div>
+  <p class="ayuda" style="margin-top:10px">¿Aún no tienes perfil de negocio en Google? Créalo gratis en <b>business.google.com</b> y regresa. Si no encuentras el botón, también sirve el enlace normal de tu negocio en Google Maps (botón “Compartir”), pero el de reseñas es mejor porque abre directo las estrellas.</p>
+  <button class="enlace" id="ejemplo" type="button">Llenar con un ejemplo para probar</button>
+  <div id="errLink"></div>
+  <button class="btn prin" id="armar" type="button">Hacer mi kit de reseñas ✨</button>
+</section>
+
+<section id="resultado">
+  <section class="paso">
+    <h2><span class="num">3</span> Tu código QR</h2>
+    <p class="ayuda">Tu cliente lo apunta con la cámara del celular y le abre tu página de reseñas. Pruébalo tú primero.</p>
+    <canvas id="qrChico" class="qr-chico" width="600" height="600"></canvas>
+    <div class="acc">
+      <button class="mini" id="bajarQR" type="button">⬇️ Descargar QR</button>
+      <a class="mini" id="probar" target="_blank" rel="noopener">🔗 Probar mi enlace</a>
+    </div>
+  </section>
+
+  <section class="paso">
+    <h2><span class="num">4</span> Cartel para pegar</h2>
+    <p class="ayuda">Pégalo en la caja, en la recepción o en la puerta: donde la gente espera o paga.</p>
+    <canvas id="cartel" class="lienzo" width="1275" height="1650"></canvas>
+    <div class="acc">
+      <button class="btn prin" id="bajarCartel" type="button">⬇️ Descargar cartel (imagen)</button>
+      <button class="mini" id="imprCartel" type="button">🖨️ Imprimir</button>
+      <button class="mini compartir" data-c="cartel" type="button" hidden>📤 Compartir</button>
+    </div>
+    <h2 style="margin-top:22px">Tarjetita para mesa o mostrador</h2>
+    <p class="ayuda">Más chiquita, para la mesa, el mostrador o para meterla en la bolsa con la compra. Al imprimir salen 2 por hoja.</p>
+    <div class="tarjeta-prev"><canvas id="tarjeta" class="lienzo" width="1200" height="750"></canvas></div>
+    <div class="acc">
+      <button class="mini" id="bajarTarjeta" type="button">⬇️ Descargar tarjetita</button>
+      <button class="mini" id="imprTarjeta" type="button">🖨️ Imprimir</button>
+    </div>
+  </section>
+
+  <section class="paso">
+    <h2><span class="num">5</span> Mensaje para pedir la reseña</h2>
+    <p class="ayuda">Mándalo cuando el cliente ya pagó o te dio las gracias. Puedes cambiarle lo que quieras.</p>
+    <textarea id="msj" class="msj" aria-label="Mensaje para pedir reseña"></textarea>
+    <div class="acc">
+      <a class="wa" id="mandar" target="_blank" rel="noopener">💬 Mandar por WhatsApp</a>
+      <button class="mini" id="copiar" type="button">📋 Copiar</button>
+      <button class="mini" id="otro" type="button">🔄 Otro mensaje</button>
+    </div>
+  </section>
+
+  <section class="paso consejos">
+    <h2>💡 Para que sí te dejen reseña</h2>
+    <ul>
+      <li><b>Pídela en el mejor momento:</b> justo después de pagar o cuando te dicen “gracias, quedó muy bien”. Ahí están contentos.</li>
+      <li><b>Pídela en persona y luego manda el mensaje:</b> “¿Me ayudas con una reseña? Te mando el enlace por WhatsApp”.</li>
+      <li><b>Contesta todas las reseñas</b>, las buenas y las malas, en menos de 2 días. Google ve que tu negocio está vivo y la gente ve que te importa.</li>
+      <li>Si alguien deja una mala, <b>contesta con calma</b> y ofrécele arreglarlo por mensaje. Los demás clientes leen cómo respondes.</li>
+      <li><b>Nunca pagues ni regales cosas a cambio de reseñas</b> y no las escribas tú: Google las borra y puede castigar tu perfil.</li>
+      <li>Tus datos se quedan guardados en este celular para la próxima vez.</li>
+    </ul>
+  </section>
+  <button class="btn sec" id="nueva" type="button">Hacer otro kit</button>
+</section>
+
+<footer>Herramienta gratis de <b>@ia.con.hector</b> · Automatiza tu negocio con IA</footer>
+</div>
+<div id="zonaImpr"></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const GUARDA="resenas_v1";
+const FUENTE='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+let iMsj=0;
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("si");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("si"),1900)}
+function guardar(){try{localStorage.setItem(GUARDA,JSON.stringify({negocio:$("negocio").value.trim(),link:$("link").value.trim(),trato:$("trato").value,i:iMsj}))}catch(e){}}
+
+// ---- revisar el enlace ----
+function arreglarLink(t){
+  t=(t||"").trim();
+  const m=t.match(/https?:\/\/\S+/i);if(m)t=m[0];
+  else if(/^(www\.|g\.page|maps\.app|goo\.gl|search\.google|google\.)/i.test(t))t="https://"+t;
+  return t.replace(/[)\].,;]+$/,"");
+}
+function tipoLink(u){
+  if(!/^https?:\/\/[^\s]+\.[^\s]+/i.test(u))return"malo";
+  if(/g\.page\/r\/|writereview|\/review\b|placeid=/i.test(u))return"resena";
+  if(/maps\.app\.goo\.gl|goo\.gl\/maps|google\.[a-z.]+\/maps|maps\.google|g\.co\/kgs|share\.google|g\.page\//i.test(u))return"mapa";
+  return"otro";
+}
+function revisarLink(){
+  const u=arreglarLink($("link").value),e=$("estadoLink");
+  if(!$("link").value.trim()){e.innerHTML="";return}
+  const t=tipoLink(u);
+  e.innerHTML=t==="resena"?'<div class="aviso bien">✅ ¡Perfecto! Es tu enlace de reseñas: abre directo las estrellas.</div>'
+    :t==="mapa"?'<div class="aviso">👍 Es el enlace de tu negocio en Google Maps. Sí funciona, pero tu cliente tendrá que buscar el botón de reseñas. Si puedes, usa el de <b>“Pedir reseñas”</b> (pasos de arriba).</div>'
+    :t==="otro"?'<div class="aviso">🤔 Este enlace no parece de Google. Revisa que sea el de tus reseñas. Si estás seguro, sigue adelante.</div>'
+    :'<div class="aviso error">Esto no parece un enlace. Debe empezar con https://</div>';
+}
+$("link").addEventListener("input",revisarLink);
+$("btnPegar").onclick=async()=>{
+  try{const t=await navigator.clipboard.readText();if(t){$("link").value=t;revisarLink();toast("Enlace pegado")}else toast("No hay nada copiado")}
+  catch(e){$("link").focus();toast("Mantén el dedo en la caja y toca Pegar")}
+};
+
+// ---- dibujos ----
+function matrizQR(texto){
+  if(typeof qrcode!=="function")return null;
+  try{qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];const q=qrcode(0,"M");q.addData(texto,"Byte");q.make();return q}catch(e){return null}
+}
+function dibujarQR(ctx,q,x,y,lado,color){
+  const n=q.getModuleCount(),celda=Math.floor(lado/(n+8)),real=celda*(n+8),ox=Math.round(x+(lado-real)/2)+celda*4,oy=Math.round(y+(lado-real)/2)+celda*4;
+  ctx.fillStyle="#fff";ctx.fillRect(x,y,lado,lado);
+  ctx.fillStyle=color||"#000";
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))ctx.fillRect(ox+c*celda,oy+r*celda,celda,celda);
+}
+function redondo(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function estrella(ctx,cx,cy,R,color){
+  ctx.beginPath();
+  for(let i=0;i<10;i++){const r=i%2?R*.45:R,a=-Math.PI/2+i*Math.PI/5;ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}
+  ctx.closePath();ctx.fillStyle=color;ctx.fill();
+}
+function estrellas(ctx,cx,cy,R,sep){for(let i=0;i<5;i++)estrella(ctx,cx+(i-2)*sep,cy,R,"#FFB800")}
+// parte el texto en renglones y baja la letra hasta que quepa
+function encajar(ctx,texto,maxAncho,maxRenglones,tam,minTam,peso){
+  for(let t=tam;t>=minTam;t-=2){
+    ctx.font=`${peso} ${t}px ${FUENTE}`;
+    const pal=texto.split(/\s+/),ren=[];let act="";
+    pal.forEach(p=>{const prueba=act?act+" "+p:p;if(ctx.measureText(prueba).width<=maxAncho||!act)act=prueba;else{ren.push(act);act=p}});
+    if(act)ren.push(act);
+    if(ren.length<=maxRenglones&&ren.every(r=>ctx.measureText(r).width<=maxAncho))return{ren,t};
+  }
+  ctx.font=`${peso} ${minTam}px ${FUENTE}`;
+  return{ren:[texto],t:minTam};
+}
+function centrado(ctx,txt,x,y,ancho,tam,minTam,peso,color,maxR,alto){
+  const r=encajar(ctx,txt,ancho,maxR||1,tam,minTam,peso);ctx.fillStyle=color;ctx.textAlign="center";ctx.textBaseline="middle";
+  const h=r.t*(alto||1.15),y0=y-(r.ren.length-1)*h/2;r.ren.forEach((l,i)=>ctx.fillText(l,x,y0+i*h));return r;
+}
+
+function dibujarCartel(neg,q){
+  const c=$("cartel"),ctx=c.getContext("2d"),W=c.width,H=c.height;
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+  // banda de arriba
+  ctx.fillStyle="#123C32";ctx.fillRect(0,0,W,290);
+  ctx.fillStyle="#1fc95c";ctx.fillRect(0,290,W,14);
+  centrado(ctx,neg||"Mi negocio",W/2,148,W-160,100,46,"800","#fff",2);
+  // títulos
+  centrado(ctx,"¿Te gustó?",W/2,420,W-140,124,70,"900","#123C32",1);
+  centrado(ctx,"Déjanos 5 estrellas en Google",W/2,530,W-140,66,40,"700","#1d2522",1);
+  estrellas(ctx,W/2,630,46,112);
+  // QR
+  const L=640,x=(W-L)/2,y=715;
+  ctx.fillStyle="#1fc95c";redondo(ctx,x-18,y-18,L+36,L+36,34);ctx.fill();
+  ctx.fillStyle="#fff";redondo(ctx,x-6,y-6,L+12,L+12,26);ctx.fill();
+  dibujarQR(ctx,q,x,y,L,"#0b1512");
+  // instrucciones
+  centrado(ctx,"Escanea con la cámara de tu celular",W/2,1452,W-140,56,34,"800","#123C32",1);
+  centrado(ctx,"Toma menos de 1 minuto y nos ayudas muchísimo",W/2,1520,W-160,38,26,"500","#55615c",1);
+  // banda de abajo
+  ctx.fillStyle="#123C32";ctx.fillRect(0,H-82,W,82);
+  centrado(ctx,"¡Gracias por tu visita!",W/2,H-41,W-120,42,28,"700","#fff",1);
+}
+function dibujarTarjeta(neg,q){
+  const c=$("tarjeta"),ctx=c.getContext("2d"),W=c.width,H=c.height;
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#123C32";ctx.fillRect(0,0,W,26);ctx.fillRect(0,H-26,W,26);
+  ctx.strokeStyle="#d9e3de";ctx.lineWidth=4;ctx.strokeRect(2,2,W-4,H-4);
+  // QR a la izquierda
+  const L=470,x=50,y=(H-L)/2;
+  ctx.fillStyle="#1fc95c";redondo(ctx,x-12,y-12,L+24,L+24,26);ctx.fill();
+  ctx.fillStyle="#fff";redondo(ctx,x-4,y-4,L+8,L+8,20);ctx.fill();
+  dibujarQR(ctx,q,x,y,L,"#0b1512");
+  // textos a la derecha
+  const cx=x+L+40+(W-(x+L+40)-40)/2,ancho=W-(x+L+40)-40;
+  centrado(ctx,neg||"Mi negocio",cx,150,ancho,48,26,"800","#123C32",2);
+  centrado(ctx,"¿Te gustó?",cx,290,ancho,82,48,"900","#1d2522",1);
+  estrellas(ctx,cx,388,30,72);
+  centrado(ctx,"Déjanos 5 estrellas en Google",cx,482,ancho,44,26,"700","#1d2522",2,1.2);
+  centrado(ctx,"Escanea con tu cámara",cx,600,ancho,36,22,"600","#55615c",1);
+}
+function dibujarQRChico(q){const c=$("qrChico"),ctx=c.getContext("2d");dibujarQR(ctx,q,0,0,c.width,"#000")}
+
+// ---- mensaje de WhatsApp ----
+function mensajes(neg,link,u){
+  const de=neg?` a ${neg}`:"",n=neg||"nuestro negocio";
+  return u?[
+    `¡Hola! Muchas gracias por venir${de} 😊 ¿Nos ayuda con una reseña en Google? Le toma menos de 1 minuto y nos ayuda muchísimo a que más personas nos encuentren. Solo toque aquí y elija las estrellas: ${link} ¡Gracias de corazón!`,
+    `Gracias por su preferencia 🙌 En ${n} nos importa mucho su opinión. Si le gustó cómo le atendimos, ¿nos regala 5 estrellas en Google? Aquí está el enlace: ${link} Nos ayuda a crecer. ¡Que tenga excelente día!`,
+    `¡Hola! Fue un gusto atenderle 😊 Una pregunta rápida: ¿nos dejaría su opinión en Google? Es un solo toque: ${link} Cada reseña nos ayuda a que más gente conozca ${n}. ¡Mil gracias!`
+  ]:[
+    `¡Hola! Muchas gracias por venir${de} 😊 ¿Nos ayudas con una reseña en Google? Te toma menos de 1 minuto y nos ayuda muchísimo a que más personas nos encuentren. Solo toca aquí y elige las estrellas: ${link} ¡Gracias de corazón!`,
+    `Gracias por tu preferencia 🙌 En ${n} nos importa mucho tu opinión. Si te gustó cómo te atendimos, ¿nos regalas 5 estrellas en Google? Aquí está el enlace: ${link} Nos ayuda a crecer. ¡Que tengas excelente día!`,
+    `¡Hola! Fue un gusto atenderte 😊 Una pregunta rápida: ¿nos dejarías tu opinión en Google? Es un solo toque: ${link} Cada reseña nos ayuda a que más gente conozca ${n}. ¡Mil gracias!`
+  ];
+}
+function ponerMensaje(){
+  const neg=$("negocio").value.trim(),link=arreglarLink($("link").value),l=mensajes(neg,link,$("trato").value==="usted");
+  $("msj").value=l[iMsj%l.length];actWa();
+}
+function actWa(){$("mandar").href="https://wa.me/?text="+encodeURIComponent($("msj").value);const ta=$("msj");requestAnimationFrame(()=>{ta.style.height="auto";ta.style.height=(ta.scrollHeight+4)+"px"})}
+$("msj").addEventListener("input",actWa);
+$("otro").onclick=()=>{iMsj++;ponerMensaje();guardar()};
+$("copiar").onclick=()=>{
+  const t=$("msj").value,fin=()=>toast("Mensaje copiado");
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(fin,()=>{$("msj").select();document.execCommand("copy");fin()});else{$("msj").select();document.execCommand("copy");fin()}
+};
+
+// ---- descargar, compartir, imprimir ----
+function nombreArch(base){const n=($("negocio").value.trim()||"mi-negocio").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase();return base+"-"+n+".png"}
+function bajar(id,base){
+  const c=$(id),nom=nombreArch(base);
+  c.toBlob(b=>{if(!b){toast("No se pudo crear la imagen");return}const a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Imagen descargada")},"image/png");
+}
+$("bajarCartel").onclick=()=>bajar("cartel","cartel-resenas");
+$("bajarTarjeta").onclick=()=>bajar("tarjeta","tarjetita-resenas");
+$("bajarQR").onclick=()=>bajar("qrChico","qr-resenas");
+function imprimir(id,dos){
+  const z=$("zonaImpr"),src=$(id).toDataURL("image/png");
+  z.className=dos?"tarjetas":"";z.innerHTML="";
+  for(let i=0;i<(dos?2:1);i++){const im=new Image();im.src=src;im.alt="";z.appendChild(im)}
+  setTimeout(()=>window.print(),250);
+}
+$("imprCartel").onclick=()=>imprimir("cartel",false);
+$("imprTarjeta").onclick=()=>imprimir("tarjeta",true);
+document.querySelectorAll(".compartir").forEach(b=>{
+  try{if(navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"],{type:"image/png"})],"a.png",{type:"image/png"})]}))b.hidden=false}catch(e){}
+  b.onclick=()=>$(b.dataset.c).toBlob(bl=>{const f=new File([bl],nombreArch("cartel-resenas"),{type:"image/png"});navigator.share({files:[f]}).catch(()=>{})},"image/png");
+});
+
+// ---- armar ----
+function armar(avisar){
+  const neg=$("negocio").value.trim(),link=arreglarLink($("link").value),e=$("errLink");e.innerHTML="";
+  if(!$("link").value.trim()){e.innerHTML='<div class="aviso error">Pega primero tu enlace de reseñas (paso 2).</div>';return false}
+  if(tipoLink(link)==="malo"){e.innerHTML='<div class="aviso error">Ese enlace no se ve bien. Cópialo otra vez desde Google; debe empezar con https://</div>';return false}
+  const q=matrizQR(link);
+  if(!q){e.innerHTML='<div class="aviso error">No pude hacer el código QR. Revisa que tengas internet un momento y vuelve a intentar.</div>';return false}
+  $("link").value=link;revisarLink();
+  dibujarQRChico(q);dibujarCartel(neg,q);dibujarTarjeta(neg,q);
+  $("probar").href=link;ponerMensaje();
+  $("resultado").style.display="block";guardar();
+  if(avisar)toast("¡Tu kit está listo!");
+  return true;
+}
+$("armar").onclick=()=>{if(armar(true))$("resultado").scrollIntoView({behavior:"smooth"})};
+$("trato").addEventListener("change",()=>{if($("resultado").style.display==="block")ponerMensaje();guardar()});
+$("negocio").addEventListener("change",()=>{if($("resultado").style.display==="block")armar(false)});
+$("ejemplo").onclick=()=>{
+  if(!$("negocio").value)$("negocio").value="Dental Sonrisa";
+  $("link").value="https://g.page/r/CQx7mJ2aBcDeEAE/review";revisarLink();
+};
+$("nueva").onclick=()=>{$("resultado").style.display="none";$("negocio").value="";$("link").value="";revisarLink();iMsj=0;try{localStorage.removeItem(GUARDA)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})};
+
+try{
+  const g=JSON.parse(localStorage.getItem(GUARDA)||"null");
+  if(g){if(g.negocio)$("negocio").value=g.negocio;if(g.trato)$("trato").value=g.trato;iMsj=g.i||0;if(g.link){$("link").value=g.link;revisarLink();armar(false)}}
+}catch(e){}
+})();
+</script>
+</body>
+</html>

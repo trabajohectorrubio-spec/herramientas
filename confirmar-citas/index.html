@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Confirmador de citas anti-faltas</title>
+<meta name="description" content="Pega las citas de mañana y manda a cada cliente su mensaje de confirmación por WhatsApp con un toque. Si alguien cancela, llena el hueco con tu lista de espera.">
+<style>
+:root{--fondo:#0d1110;--tarj:#161c1a;--borde:#26302c;--txt:#eef3f0;--suave:#9aa8a2;--verde:#1fc95c;--verde2:#123C32;--rojo:#ff5a5a;--amar:#ffc93c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.envol{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:10px 0 6px}
+.chip{display:inline-block;background:var(--verde2);color:var(--verde);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;letter-spacing:.3px}
+h1{font-size:28px;line-height:1.15;margin:12px 0 8px}
+h1 b{color:var(--verde)}
+.sub{color:var(--suave);margin:0 0 6px}
+.priv{font-size:13px;color:var(--suave);margin-top:8px}
+.paso{background:var(--tarj);border:1px solid var(--borde);border-radius:18px;padding:18px 16px;margin-top:16px}
+.paso h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#062012;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ayuda{color:var(--suave);font-size:14px;margin:2px 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:170px;resize:vertical;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);border-color:transparent}
+input[type=date]{color-scheme:dark}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 17px system-ui,sans-serif;cursor:pointer;margin-top:14px}
+.btn.prin{background:var(--verde);color:#062012}
+.btn.sec{background:transparent;color:var(--verde);border:1px solid var(--verde)}
+.enlace{background:none;border:0;color:var(--verde);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0}
+.aviso{background:#2a2410;border:1px solid #4a3f14;color:#ffe08a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.error{background:#2a1212;border-color:#552020;color:#ffb3b3}
+#resultado{display:none}
+.marcador{position:sticky;top:0;z-index:5;background:rgba(13,17,16,.94);backdrop-filter:blur(6px);padding:12px 0 10px;margin-top:16px;border-bottom:1px solid var(--borde)}
+.cuenta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.cuenta div{background:var(--tarj);border:1px solid var(--borde);border-radius:12px;padding:6px 4px}
+.cuenta b{display:block;font-size:24px;line-height:1.1}
+.cuenta span{font-size:12px;color:var(--suave)}
+.c-si b{color:var(--verde)}.c-no b{color:var(--rojo)}.c-pend b{color:var(--amar)}
+.barra{display:flex;height:10px;background:#0f1513;border-radius:99px;overflow:hidden;margin-top:8px;border:1px solid var(--borde)}
+.barra i{display:block;height:100%;width:0;transition:width .4s}
+.barra .bs{background:var(--verde)}.barra .bn{background:var(--rojo)}
+.hueco-txt{font-size:13px;color:var(--suave);margin-top:6px}
+.hueco-txt b{color:var(--amar)}
+.cita{background:var(--tarj);border:1px solid var(--borde);border-radius:16px;padding:14px;margin-top:12px;transition:border-color .3s,opacity .3s}
+.cita.enviado{border-color:#1b5a34}
+.cita.confirmo{border-color:var(--verde);background:#10261b}
+.cita.cancelo{border-color:#6a2029;background:#1f1012}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hora{flex:none;background:#0f1513;border:1px solid var(--borde);border-radius:12px;padding:6px 10px;font-weight:800;font-size:16px;color:var(--verde);text-align:center;min-width:84px}
+.quien{flex:1;min-width:0}
+.nom{font-weight:800;font-size:17px;overflow-wrap:anywhere}
+.tel{color:var(--suave);font-size:13px}
+.estado{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:#0f1513;color:var(--suave);white-space:nowrap}
+.enviado .estado{background:#123C32;color:var(--verde)}
+.confirmo .estado{background:var(--verde);color:#062012}
+.cancelo .estado{background:var(--rojo);color:#2a0606}
+.msj{width:100%;min-height:130px;margin-top:10px;font-size:15px;background:#0f1513}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wa{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#06210f;text-decoration:none;font-weight:800;border-radius:12px;padding:13px;font-size:16px}
+.wa.seg{background:#0f1513;color:#25D366;border:1px solid #25D366;font-size:15px;padding:11px}
+.mini{flex:1;background:#0f1513;border:1px solid var(--borde);color:var(--txt);border-radius:10px;padding:9px 6px;font-size:13px;cursor:pointer}
+.estados{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.estados button{background:#0f1513;border:1px solid var(--borde);color:var(--txt);border-radius:10px;padding:10px 4px;font-size:13px;font-weight:700;cursor:pointer}
+.estados button.si[data-e=confirmo]{background:var(--verde);color:#062012;border-color:var(--verde)}
+.estados button.si[data-e=cancelo]{background:var(--rojo);color:#2a0606;border-color:var(--rojo)}
+.estados button.si[data-e=sinresp]{background:#3a3214;color:var(--amar);border-color:#6a5a1f}
+.sin-tel{color:var(--rojo);font-size:13px;margin-top:6px}
+.hueco{background:#1d1a0c;border:1px solid #4a3f14;border-radius:16px;padding:14px;margin-top:12px}
+.hueco.lleno{background:#10261b;border-color:var(--verde)}
+.hueco h3{margin:0 0 4px;font-size:17px}
+.hueco .ayuda{margin-bottom:6px}
+.espera{background:#0f1513;border:1px solid var(--borde);border-radius:12px;padding:10px;margin-top:10px}
+.espera .nom{font-size:15px}
+.espera .msj{min-height:110px}
+.consejos li{margin:6px 0;color:var(--suave);font-size:14px}
+.consejos b{color:var(--txt)}
+footer{text-align:center;color:var(--suave);font-size:13px;margin-top:28px}
+footer b{color:var(--txt)}
+.toast{white-space:nowrap;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--verde);color:#062012;font-weight:700;padding:11px 18px;border-radius:99px;transition:transform .3s;z-index:20}
+.toast.si{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="envol">
+<header>
+  <span class="chip">GRATIS · SIN INSTALAR NADA</span>
+  <h1>Que ya <b>no te falten</b> a las citas</h1>
+  <p class="sub">Pega las citas de mañana. Te armo el mensaje para confirmar cada una y lo mandas por WhatsApp con un toque. Si alguien cancela, te ayudo a llenar ese hueco.</p>
+  <p class="priv">🔒 Tus citas no salen de tu celular: todo se hace aquí mismo, nada se guarda en internet.</p>
+</header>
+
+<section class="paso">
+  <h2><span class="num">1</span> Tu negocio</h2>
+  <p class="ayuda">Para que el mensaje suene a ti, no a robot.</p>
+  <div class="fila">
+    <div><label for="negocio">Nombre del negocio</label><input id="negocio" placeholder="Ej. Dental Sonrisa"></div>
+    <div><label for="yo">Tu nombre</label><input id="yo" placeholder="Ej. Laura"></div>
+  </div>
+  <label for="giro">¿A qué te dedicas?</label>
+  <select id="giro">
+    <option value="dentista">Dentista</option>
+    <option value="spa">Spa, estética o uñas</option>
+    <option value="veterinaria">Veterinaria</option>
+    <option value="consultorio">Consultorio o clínica</option>
+    <option value="barberia">Barbería o salón</option>
+    <option value="otro">Otro negocio</option>
+  </select>
+  <div class="fila">
+    <div><label for="pais">País</label>
+      <select id="pais">
+        <option value="52">México (+52)</option><option value="57">Colombia (+57)</option><option value="51">Perú (+51)</option>
+        <option value="56">Chile (+56)</option><option value="54">Argentina (+54)</option><option value="593">Ecuador (+593)</option>
+        <option value="502">Guatemala (+502)</option><option value="503">El Salvador (+503)</option><option value="504">Honduras (+504)</option>
+        <option value="506">Costa Rica (+506)</option><option value="507">Panamá (+507)</option><option value="591">Bolivia (+591)</option>
+        <option value="595">Paraguay (+595)</option><option value="598">Uruguay (+598)</option><option value="58">Venezuela (+58)</option>
+        <option value="1809">Rep. Dominicana (+1 809)</option><option value="34">España (+34)</option><option value="1">EE. UU. (+1)</option>
+      </select></div>
+    <div><label for="trato">Cómo les hablas</label>
+      <select id="trato"><option value="tu">De tú (cercano)</option><option value="usted">De usted (formal)</option></select></div>
+  </div>
+  <label for="fecha">¿De qué día son las citas?</label>
+  <input id="fecha" type="date">
+</section>
+
+<section class="paso">
+  <h2><span class="num">2</span> Pega las citas</h2>
+  <p class="ayuda">Una cita por renglón: <b>nombre, teléfono y hora</b>. Si quieres, también <b>qué servicio</b>. El orden no importa: cópialas tal cual de tu agenda, Excel o libreta.</p>
+  <textarea id="lista" placeholder="Ana López, 55 1234 5678, 10:00 am, limpieza
+Carlos Ruiz, 3311223344, 4:30 pm
+12:15, María Fernanda, 81 9876 5432, resina"></textarea>
+  <button class="enlace" id="ejemplo" type="button">Llenar con un ejemplo para probar</button>
+</section>
+
+<section class="paso">
+  <h2><span class="num">3</span> Lista de espera <span style="font-weight:500;color:var(--suave);font-size:14px">(opcional)</span></h2>
+  <p class="ayuda">Gente que te pidió una cita antes y no había lugar. Si alguien cancela, les ofreces ese hueco y no pierdes la hora. Uno por renglón: <b>nombre y teléfono</b>.</p>
+  <textarea id="espera" style="min-height:110px" placeholder="Pedro Gómez, 55 4444 3333
+Lucía, 33 2222 1111"></textarea>
+  <div id="errLista"></div>
+  <button class="btn prin" id="armar" type="button">Armar mis mensajes ✨</button>
+</section>
+
+<section id="resultado">
+  <div class="marcador">
+    <div class="cuenta">
+      <div class="c-si"><b id="nSi">0</b><span>confirmaron</span></div>
+      <div class="c-no"><b id="nNo">0</b><span>cancelaron</span></div>
+      <div class="c-pend"><b id="nPend">0</b><span>pendientes</span></div>
+    </div>
+    <div class="barra"><i class="bs" id="bSi"></i><i class="bn" id="bNo"></i></div>
+    <div class="hueco-txt" id="huecoTxt"></div>
+  </div>
+  <div class="aviso">📲 Toca <b>Mandar por WhatsApp</b>: se abre el chat con el mensaje ya escrito, le das enviar y regresas aquí. Cuando te contesten, marca si <b>confirmó</b> o <b>canceló</b>.</div>
+  <div id="citas"></div>
+  <section id="huecos"></section>
+  <section class="paso consejos">
+    <h2>💡 Para que funcione mejor</h2>
+    <ul>
+      <li><b>Manda las confirmaciones un día antes</b>, entre 10 de la mañana y 1 de la tarde: les da tiempo de avisar si no pueden.</li>
+      <li>El mismo día, toca <b>Recordatorio 2 horas antes</b>: es lo que más evita que se les olvide.</li>
+      <li>Si alguien no contesta, márcalo <b>Sin respuesta</b> y llámale antes de que llegue su hora.</li>
+      <li>Cuando alguien cancele, <b>ofrece el hueco de inmediato</b> a tu lista de espera: el primero que diga sí se lo queda.</li>
+      <li>Tu avance se queda guardado en este celular: puedes cerrar y regresar más tarde.</li>
+    </ul>
+  </section>
+  <button class="btn sec" id="nueva" type="button">Empezar otro día</button>
+</section>
+
+<footer>Herramienta gratis de <b>@ia.con.hector</b> · Automatiza tu negocio con IA</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const GUARDA="citas_v1";
+const GIROS={
+  dentista:{cita:"tu cita con el dentista",citaU:"su cita con el dentista"},
+  spa:{cita:"tu cita",citaU:"su cita"},
+  veterinaria:{cita:"la cita de tu mascota",citaU:"la cita de su mascota"},
+  consultorio:{cita:"tu consulta",citaU:"su consulta"},
+  barberia:{cita:"tu cita",citaU:"su cita"},
+  otro:{cita:"tu cita",citaU:"su cita"}
+};
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+let datos={citas:[],espera:[],cfg:{},huecos:{}};
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("si");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("si"),1800)}
+function guardar(){try{localStorage.setItem(GUARDA,JSON.stringify(datos))}catch(e){}}
+function fechaISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function manana(){const d=new Date();d.setDate(d.getDate()+1);return fechaISO(d)}
+$("fecha").value=manana();
+function cfgActual(){return{negocio:$("negocio").value.trim(),yo:$("yo").value.trim(),giro:$("giro").value,pais:$("pais").value,trato:$("trato").value,fecha:$("fecha").value||manana()}}
+
+// misma limpieza de teléfono que el recuperador de clientes
+function limpiarTel(t,pais){
+  let d=(t||"").replace(/\D/g,"");
+  if(!d)return"";
+  if(d.startsWith("00"))d=d.slice(2);
+  if(pais==="52"){
+    if(d.length===10)return"52"+d;
+    if(d.length===12&&d.startsWith("52"))return d;
+    if(d.length===13&&d.startsWith("521"))return"52"+d.slice(3);
+  }else if(pais==="54"){
+    if(d.startsWith("549"))return d;
+    if(d.startsWith("54"))return"549"+d.slice(2);
+    if(d.startsWith("0"))d=d.slice(1);
+    return"549"+d.replace(/^15/,"");
+  }else{
+    if(d.startsWith(pais)&&d.length>=pais.length+7)return d;
+    if(d.startsWith("0"))d=d.slice(1);
+    return pais+d;
+  }
+  return d.length>=11?d:pais+d;
+}
+
+// ---- hora ----
+const RX_HORA=/(?:^|[^\d])(\d{1,2})(?:\s*[:.h]\s*(\d{2}))?\s*(a\.?\s?m\.?|p\.?\s?m\.?|hrs?\.?|horas|h\b)?(?=$|[^\d])/i;
+function leerHora(txt){
+  const s=(txt||"").trim();if(!s)return null;
+  const m=s.match(RX_HORA);if(!m)return null;
+  let h=parseInt(m[1],10),mi=m[2]?parseInt(m[2],10):0;const suf=(m[3]||"").toLowerCase().replace(/[\s.]/g,"");
+  if(!m[2]&&!suf)return null; // un número solo no es hora
+  if(h>23||mi>59)return null;
+  if(suf.startsWith("p")&&h<12)h+=12;
+  if(suf.startsWith("a")&&h===12)h=0;
+  return{min:h*60+mi,crudo:m[0].trim()};
+}
+function horaTxt(min){
+  if(min==null)return"";
+  let h=Math.floor(min/60),m=min%60;const pm=h>=12;h=h%12||12;
+  return h+":"+String(m).padStart(2,"0")+(pm?" pm":" am");
+}
+function aLas(min){if(min==null)return"a la hora acordada";const h=Math.floor(min/60)%12||12;return(h===1?"a la ":"a las ")+horaTxt(min)}
+
+function esTel(p){const dig=p.replace(/\D/g,"");return dig.length>=8&&dig.length/p.replace(/\s/g,"").length>.7}
+function leerLinea(l,pais,conHora){
+  l=l.trim();if(!l)return null;
+  let partes=l.split(/\t|;|,|\s+-\s+|\|/).map(s=>s.trim()).filter(Boolean);
+  let tel="",hora=null,resto=[];
+  partes.forEach(p=>{
+    if(!tel&&esTel(p)){tel=p;return}
+    if(conHora&&!hora){const h=leerHora(p);if(h&&h.crudo.replace(/\s/g,"").length>=p.replace(/\s/g,"").length-6){hora=h;const sobra=p.replace(h.crudo,"").replace(/^\s*(a\s+las?|a\s+la)\s*/i,"").trim();if(sobra&&!/^(a\s+las?|hrs?|horas)$/i.test(sobra))resto.push(sobra);return}}
+    resto.push(p);
+  });
+  if(!tel){const m=l.match(/\+?\d[\d\s().-]{7,}\d/);if(m){tel=m[0];const sin=l.replace(m[0]," ");partes=sin.split(/\t|;|,|\s+-\s+|\|/).map(s=>s.trim()).filter(Boolean);resto=[];hora=null;partes.forEach(p=>{if(conHora&&!hora){const h=leerHora(p);if(h){hora=h;const s=p.replace(h.crudo,"").trim();if(s)resto.push(s);return}}resto.push(p)})}}
+  if(conHora&&!hora){const h=leerHora(resto.join(" "));if(h){hora=h;resto=resto.map(r=>r.replace(h.crudo,"").trim()).filter(Boolean)}}
+  resto=resto.map(r=>r.replace(/^\d+[.)]\s*/,"").replace(/^(a\s+las?|a\s+la)\s+/i,"").trim()).filter(Boolean);
+  const nombre=resto[0]||"";
+  if(!nombre&&!tel)return null;
+  return{nombre,tel:limpiarTel(tel,pais),telVisto:tel,min:hora?hora.min:null,serv:resto.slice(1).join(", ")};
+}
+function leerLista(txt,pais,conHora){const out=[];txt.split(/\r?\n/).forEach(l=>{const r=leerLinea(l,pais,conHora);if(r)out.push(r)});return out}
+
+function primerNombre(n){const p=(n||"").trim().split(/\s+/)[0]||"";return p?p.charAt(0).toUpperCase()+p.slice(1).toLowerCase():""}
+function diaTxt(iso){
+  const [y,m,d]=iso.split("-").map(Number),f=new Date(y,m-1,d),hoy=new Date();hoy.setHours(0,0,0,0);
+  const dif=Math.round((f-hoy)/864e5),nom=DIAS[f.getDay()]+" "+d;
+  if(dif===0)return{corto:"hoy",largo:"hoy "+nom};
+  if(dif===1)return{corto:"mañana",largo:"mañana "+nom};
+  return{corto:"el "+nom,largo:"el "+nom+" de "+MESES[m-1]};
+}
+function presenta(cfg,u){
+  if(cfg.yo&&cfg.negocio)return`Soy ${cfg.yo}, de ${cfg.negocio}.`;
+  if(cfg.negocio)return u?`Le escribimos de ${cfg.negocio}.`:`Te escribimos de ${cfg.negocio}.`;
+  if(cfg.yo)return`Soy ${cfg.yo}.`;
+  return"";
+}
+function servTxt(cl,u){return cl.serv?` para ${cl.serv.charAt(0).toLowerCase()+cl.serv.slice(1)}`:""}
+
+function msjConfirmar(cl,cfg){
+  const u=cfg.trato==="usted",g=GIROS[cfg.giro]||GIROS.otro,n=primerNombre(cl.nombre),hola=n?`¡Hola, ${n}! 👋`:"¡Hola! 👋",dia=diaTxt(cfg.fecha).largo;
+  const t=u
+    ?`${hola} ${presenta(cfg,true)} Le escribo para recordarle ${g.citaU} ${dia} ${aLas(cl.min)}${servTxt(cl,true)}. Por favor responda *SÍ* para confirmar, o dígame si necesita cambiar la hora y le busco otro espacio 🙂`
+    :`${hola} ${presenta(cfg,false)} Te escribo para recordarte ${g.cita} ${dia} ${aLas(cl.min)}${servTxt(cl,false)}. Por favor responde *SÍ* para confirmar, o dime si necesitas cambiar la hora y te busco otro espacio 🙂`;
+  return t.replace(/\s+/g," ").trim();
+}
+function msjRecordatorio(cl,cfg){
+  const u=cfg.trato==="usted",n=primerNombre(cl.nombre),hola=n?`¡Hola, ${n}!`:"¡Hola!",lugar=cfg.negocio?` en ${cfg.negocio}`:"";
+  return(u
+    ?`${hola} Le esperamos hoy ${aLas(cl.min)}${lugar} 😊 Si se le complica llegar, avíseme por aquí para acomodarle.`
+    :`${hola} Te esperamos hoy ${aLas(cl.min)}${lugar} 😊 Si se te complica llegar, avísame por aquí para acomodarte.`).replace(/\s+/g," ").trim();
+}
+function msjHueco(p,cita,cfg){
+  const u=cfg.trato==="usted",n=primerNombre(p.nombre),hola=n?`¡Hola, ${n}!`:"¡Hola!",dia=diaTxt(cfg.fecha).largo;
+  return(u
+    ?`${hola} ${presenta(cfg,true)} Se acaba de liberar un espacio ${dia} ${aLas(cita.min)}. Usted me había pedido una cita antes, ¿se la aparto? Responda *SÍ* y es suya 🙂`
+    :`${hola} ${presenta(cfg,false)} Se acaba de liberar un espacio ${dia} ${aLas(cita.min)}. Me habías pedido una cita antes, ¿te la aparto? Responde *SÍ* y es tuya 🙂`).replace(/\s+/g," ").trim();
+}
+function enlaceWa(tel,txt){return"https://wa.me/"+tel+"?text="+encodeURIComponent(txt)}
+function copiar(txt,ta){const fin=()=>toast("Mensaje copiado");if(navigator.clipboard)navigator.clipboard.writeText(txt).then(fin,()=>{ta.select();document.execCommand("copy");fin()});else{ta.select();document.execCommand("copy");fin()}}
+function autoAlto(ta){const a=()=>{ta.style.height="auto";ta.style.height=(ta.scrollHeight+4)+"px"};requestAnimationFrame(a);ta.addEventListener("input",a)}
+
+function pintarMarcador(){
+  const c=datos.citas,si=c.filter(x=>x.estado==="confirmo").length,no=c.filter(x=>x.estado==="cancelo").length,p=c.length-si-no;
+  $("nSi").textContent=si;$("nNo").textContent=no;$("nPend").textContent=p;
+  $("bSi").style.width=(c.length?si/c.length*100:0)+"%";$("bNo").style.width=(c.length?no/c.length*100:0)+"%";
+  const llenos=c.filter(x=>x.estado==="cancelo"&&datos.huecos[x.id]).length,abiertos=no-llenos;
+  $("huecoTxt").innerHTML=no?(abiertos?`Tienes <b>${abiertos} ${abiertos===1?"hueco libre":"huecos libres"}</b>: llénalo${abiertos===1?"":"s"} con tu lista de espera (abajo).`:"")+(llenos?` ✅ ${llenos} ${llenos===1?"hueco lleno":"huecos llenos"}.`:""):"";
+}
+
+function pintar(){
+  const caja=$("citas");caja.innerHTML="";
+  datos.citas.forEach((cl,i)=>{
+    if(cl.msj==null)cl.msj=msjConfirmar(cl,datos.cfg);
+    const d=document.createElement("div");
+    d.className="cita"+(cl.estado==="enviado"||cl.estado==="sinresp"?" enviado":"")+(cl.estado==="confirmo"?" confirmo":"")+(cl.estado==="cancelo"?" cancelo":"");
+    const est={nuevo:"Sin mandar",enviado:"Mensaje enviado",confirmo:"Confirmó ✓",cancelo:"Canceló ✗",sinresp:"Sin respuesta"}[cl.estado]||"Sin mandar";
+    d.innerHTML=`<div class="cab"><div class="hora"></div><div class="quien"><div class="nom"></div><div class="tel"></div></div><span class="estado">${est}</span></div>
+      <textarea class="msj" aria-label="Mensaje de confirmación"></textarea>
+      ${cl.tel?"":`<div class="sin-tel">⚠️ No encontré el teléfono de esta cita. Agrégalo en la lista y vuelve a armar.</div>`}
+      ${cl.min==null?`<div class="sin-tel">⚠️ No encontré la hora. Escríbela en el mensaje o agrégala en la lista (ej. 10:30 am).</div>`:""}
+      <div class="acc">
+        ${cl.tel?`<a class="wa" data-w="conf" target="_blank" rel="noopener">💬 Mandar por WhatsApp</a>`:""}
+        ${cl.tel&&cl.estado!=="cancelo"?`<a class="wa seg" data-w="rec" target="_blank" rel="noopener">⏰ Recordatorio 2 horas antes</a>`:""}
+        <button class="mini" data-a="copiar">📋 Copiar</button>
+        <button class="mini" data-a="quitar">🗑️ Quitar</button>
+      </div>
+      <div class="estados">
+        <button data-e="confirmo">Confirmó ✓</button><button data-e="cancelo">Canceló ✗</button><button data-e="sinresp">Sin respuesta</button>
+      </div>`;
+    d.querySelector(".hora").textContent=cl.min==null?"¿hora?":horaTxt(cl.min);
+    d.querySelector(".nom").textContent=cl.nombre||"Cliente sin nombre";
+    d.querySelector(".tel").textContent=(cl.tel?"+"+cl.tel:(cl.telVisto||""))+(cl.serv?" · "+cl.serv:"");
+    const ta=d.querySelector(".msj");ta.value=cl.msj;autoAlto(ta);
+    const wa=d.querySelector('[data-w=conf]'),rec=d.querySelector('[data-w=rec]');
+    const act=()=>{if(wa)wa.href=enlaceWa(cl.tel,cl.msj)};act();
+    if(rec)rec.href=enlaceWa(cl.tel,msjRecordatorio(cl,datos.cfg));
+    ta.addEventListener("input",()=>{cl.msj=ta.value;act();guardar()});
+    if(wa)wa.addEventListener("click",()=>{if(cl.estado==="nuevo"){cl.estado="enviado";guardar();setTimeout(todo,400)}});
+    d.querySelectorAll(".estados button").forEach(b=>{
+      b.classList.toggle("si",cl.estado===b.dataset.e);
+      b.onclick=()=>{
+        const e=b.dataset.e;cl.estado=cl.estado===e?"enviado":e;
+        if(cl.estado!=="cancelo")delete datos.huecos[cl.id];
+        if(cl.estado==="confirmo")toast("¡Una cita segura! ✓");
+        if(cl.estado==="cancelo")toast(datos.espera.length?"Llena el hueco abajo 👇":"Hueco libre: agrega tu lista de espera");
+        guardar();todo();
+      };
+    });
+    d.querySelectorAll(".mini").forEach(b=>b.addEventListener("click",()=>{
+      if(b.dataset.a==="copiar")copiar(cl.msj,ta);
+      if(b.dataset.a==="quitar"){datos.citas.splice(i,1);delete datos.huecos[cl.id];guardar();todo()}
+    }));
+    caja.appendChild(d);
+  });
+}
+
+function pintarHuecos(){
+  const caja=$("huecos"),canc=datos.citas.filter(c=>c.estado==="cancelo");caja.innerHTML="";
+  if(!canc.length){caja.className="";return}
+  caja.className="paso";
+  caja.innerHTML=`<h2>🕳️ Llenar el hueco</h2><p class="ayuda">Ofrece la hora que se liberó a la gente de tu lista de espera. El primero que diga que sí, se la queda.</p>`;
+  canc.forEach(cita=>{
+    const h=document.createElement("div"),lleno=datos.huecos[cita.id];
+    h.className="hueco"+(lleno?" lleno":"");
+    h.innerHTML=`<h3></h3><p class="ayuda"></p>`;
+    h.querySelector("h3").textContent=(lleno?"✅ ":"")+"Hueco de las "+(cita.min==null?"(sin hora)":horaTxt(cita.min));
+    h.querySelector(".ayuda").textContent=lleno?`Se lo diste a ${lleno}. ¡Hora recuperada!`:`Era la cita de ${cita.nombre||"un cliente"}.`;
+    if(lleno){const b=document.createElement("button");b.className="mini";b.style.marginTop="6px";b.textContent="↩️ Deshacer";b.onclick=()=>{delete datos.huecos[cita.id];guardar();todo()};h.appendChild(b)}
+    else if(!datos.espera.length){const a=document.createElement("div");a.className="aviso";a.innerHTML="Tu lista de espera está vacía. Escríbela en el <b>paso 3</b> (arriba) y aquí te salen los mensajes.";h.appendChild(a)}
+    else datos.espera.forEach((p,j)=>{
+      const e=document.createElement("div"),txt=msjHueco(p,cita,datos.cfg);e.className="espera";
+      e.innerHTML=`<div class="nom"></div><div class="tel"></div><textarea class="msj" aria-label="Mensaje para ofrecer el hueco"></textarea>
+        ${p.tel?"":`<div class="sin-tel">⚠️ Falta su teléfono en la lista de espera.</div>`}
+        <div class="acc">${p.tel?`<a class="wa" target="_blank" rel="noopener">💬 Ofrecerle por WhatsApp</a>`:""}<button class="mini" data-a="copiar">📋 Copiar</button><button class="mini" data-a="dar">✅ Se lo di</button></div>`;
+      e.querySelector(".nom").textContent=p.nombre||"Sin nombre";
+      e.querySelector(".tel").textContent=p.tel?"+"+p.tel:(p.telVisto||"");
+      const ta=e.querySelector(".msj");ta.value=txt;autoAlto(ta);
+      const wa=e.querySelector(".wa");const act=()=>{if(wa)wa.href=enlaceWa(p.tel,ta.value)};act();ta.addEventListener("input",act);
+      e.querySelector('[data-a=copiar]').onclick=()=>copiar(ta.value,ta);
+      e.querySelector('[data-a=dar]').onclick=()=>{datos.huecos[cita.id]=p.nombre||"alguien de tu lista";toast("¡Hueco lleno! 🎉");guardar();todo()};
+      h.appendChild(e);
+    });
+    caja.appendChild(h);
+  });
+}
+
+function todo(){pintar();pintarHuecos();pintarMarcador()}
+function mostrarResultado(){$("resultado").style.display="block";todo()}
+
+$("espera").addEventListener("input",()=>{if(!datos.citas.length)return;datos.espera=leerLista($("espera").value,datos.cfg.pais||$("pais").value,false);datos.esperaTxt=$("espera").value;guardar();pintarHuecos()});
+
+$("ejemplo").onclick=()=>{
+  if(!$("negocio").value)$("negocio").value="Dental Sonrisa";
+  if(!$("yo").value)$("yo").value="Laura";
+  $("lista").value="Ana López, 55 1234 5678, 10:00 am, limpieza dental\nCarlos Ruiz, 3311223344, 4:30 pm\n12:15\tMaría Fernanda\t81 9876 5432\tresina\nJorge Méndez - 222 333 4455 - 17:00 - revisión";
+  $("espera").value="Pedro Gómez, 55 4444 3333\nLucía Torres, 33 2222 1111";
+};
+
+$("armar").onclick=()=>{
+  const cfg=cfgActual(),l=leerLista($("lista").value,cfg.pais,true),e=$("errLista");e.innerHTML="";
+  if(!l.length){e.innerHTML='<div class="aviso error">Pega al menos una cita en el paso 2: nombre, teléfono y hora, una por renglón.</div>';return}
+  l.forEach((c,i)=>{c.id="c"+Date.now().toString(36)+i;c.estado="nuevo"});
+  l.sort((a,b)=>(a.min==null?9999:a.min)-(b.min==null?9999:b.min));
+  datos={cfg,citas:l,espera:leerLista($("espera").value,cfg.pais,false),esperaTxt:$("espera").value,huecos:{},lista:$("lista").value};
+  guardar();mostrarResultado();
+  const sinT=l.filter(x=>!x.tel).length,sinH=l.filter(x=>x.min==null).length;
+  toast(sinT?sinT+" sin teléfono: revísalas":sinH?sinH+" sin hora: revísalas":l.length+(l.length===1?" mensaje listo":" mensajes listos"));
+  $("resultado").scrollIntoView({behavior:"smooth"});
+};
+
+$("nueva").onclick=()=>{const b=$("nueva");if(!b.dataset.ok){b.dataset.ok="1";b.textContent="¿Seguro? Toca otra vez para borrar estas citas";setTimeout(()=>{delete b.dataset.ok;b.textContent="Empezar otro día"},4000);return}delete b.dataset.ok;b.textContent="Empezar otro día";datos={citas:[],espera:[],cfg:datos.cfg,huecos:{}};guardar();$("resultado").style.display="none";$("lista").value="";$("fecha").value=manana();window.scrollTo({top:0,behavior:"smooth"})};
+
+try{
+  const g=JSON.parse(localStorage.getItem(GUARDA)||"null");
+  if(g){
+    const c=g.cfg||{};["negocio","yo","giro","pais","trato"].forEach(k=>{if(c[k]!=null)$(k).value=c[k]});
+    if(g.citas&&g.citas.length){datos=g;datos.huecos=g.huecos||{};datos.espera=g.espera||[];if(c.fecha)$("fecha").value=c.fecha;if(g.lista)$("lista").value=g.lista;if(g.esperaTxt)$("espera").value=g.esperaTxt;mostrarResultado()}
+  }
+}catch(e){}
+})();
+</script>
+</body>
+</html>
