@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tarjeta de sellos para tu negocio</title>
+<meta name="description" content="Haz gratis tu tarjeta de sellos (cliente frecuente): pon el nombre de tu negocio, cuántos sellos y el premio. Descárgala, imprime una hoja con 10 y mándala por WhatsApp.">
+<style>
+:root{--fondo:#0d1110;--tarj:#161c1a;--borde:#26302c;--txt:#eef3f0;--suave:#9aa8a2;--verde:#1fc95c;--verde2:#123C32;--rojo:#ff5a5a;--amar:#ffc93c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.envol{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:10px 0 6px}
+.chip{display:inline-block;background:var(--verde2);color:var(--verde);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;letter-spacing:.3px}
+h1{font-size:28px;line-height:1.15;margin:12px 0 8px}
+h1 b{color:var(--verde)}
+.sub{color:var(--suave);margin:0 0 6px}
+.priv{font-size:13px;color:var(--suave);margin-top:8px}
+.paso{background:var(--tarj);border:1px solid var(--borde);border-radius:18px;padding:18px 16px;margin-top:16px}
+.paso h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#062012;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ayuda{color:var(--suave);font-size:14px;margin:2px 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:150px;resize:vertical;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);border-color:transparent}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 17px system-ui,sans-serif;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.btn.prin{background:var(--verde);color:#062012}
+.btn.sec{background:transparent;color:var(--verde);border:1px solid var(--verde)}
+.enlace{background:none;border:0;color:var(--verde);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0}
+.opc{display:grid;gap:8px}
+.opc button{background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:10px 4px;font:600 15px system-ui,sans-serif;cursor:pointer}
+.opc button.si{background:var(--verde2);border-color:var(--verde);color:var(--verde)}
+.iconos{grid-template-columns:repeat(5,1fr)}
+.iconos button{font-size:26px;padding:8px 0}
+.cuantos{grid-template-columns:repeat(4,1fr)}
+.colores{grid-template-columns:repeat(5,1fr)}
+.colores button{height:50px;padding:0;position:relative;border-width:2px}
+.colores button.si{border-color:var(--verde)}
+.colores button.si:after{content:"✓";position:absolute;right:4px;top:2px;font-size:13px;color:#fff;background:var(--verde);border-radius:50%;width:18px;height:18px;line-height:18px}
+.opcional{color:var(--suave);font-weight:400}
+.chk{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--suave);margin:12px 0 0;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--verde);margin:0;flex:none}
+.lienzo{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.et-lienzo{font-size:13px;color:var(--suave);margin:14px 0 2px;font-weight:600}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acc .btn{margin-top:0;flex:1 1 100%}
+.mini{flex:1;background:#0f1513;border:1px solid var(--borde);color:var(--txt);border-radius:10px;padding:11px 6px;font-size:14px;cursor:pointer;text-align:center;text-decoration:none}
+.wa{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#06210f;text-decoration:none;font-weight:800;border-radius:12px;padding:13px;font-size:16px}
+.msj{width:100%;min-height:140px;margin-top:6px;font-size:15px}
+.cara{display:flex;gap:8px;margin-top:6px}
+.cara button{flex:1;background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:10px;padding:9px;font:600 14px system-ui,sans-serif;cursor:pointer}
+.cara button.si{background:var(--verde2);border-color:var(--verde);color:var(--verde)}
+#zonaHoja{display:none}
+.hoja{background:#fff;border-radius:6px}
+.consejos li{margin:8px 0;color:var(--suave);font-size:14px}
+.consejos b{color:var(--txt)}
+footer{text-align:center;color:var(--suave);font-size:13px;margin-top:28px}
+footer b{color:var(--txt)}
+.toast{white-space:nowrap;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--verde);color:#062012;font-weight:700;padding:11px 18px;border-radius:99px;transition:transform .3s;z-index:20}
+.toast.si{transform:translateX(-50%) translateY(0)}
+#zonaImpr{display:none}
+@media print{
+  @page{size:letter;margin:5mm}
+  html,body{background:#fff}
+  .envol,.toast{display:none!important}
+  #zonaImpr{display:block}
+  #zonaImpr img{display:block;width:100%;height:266mm;object-fit:contain;margin:0 auto;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="envol">
+<header>
+  <span class="chip">GRATIS · SIN INSTALAR NADA</span>
+  <h1>Tu <b>tarjeta de sellos</b> en 1 minuto</h1>
+  <p class="sub">La tarjetita de “cliente frecuente” que hace que regresen: cada visita un sello y al llenarla, premio. Te la hago lista para imprimir y para mandar por WhatsApp.</p>
+  <p class="priv">🔒 Todo se hace aquí mismo en tu celular. Nada se sube a internet.</p>
+  <button class="enlace" id="ejemplo" type="button">Llenar con un ejemplo para probar</button>
+</header>
+
+<section class="paso">
+  <h2><span class="num">1</span> Tu negocio</h2>
+  <label for="negocio">Nombre del negocio</label>
+  <input id="negocio" placeholder="Ej. Café La Esquina" maxlength="40">
+  <label>Elige un dibujito</label>
+  <div class="opc iconos" id="iconos"></div>
+</section>
+
+<section class="paso">
+  <h2><span class="num">2</span> Sellos y premio</h2>
+  <label>¿Cuántos sellos para el premio?</label>
+  <div class="opc cuantos" id="cuantos"></div>
+  <label for="premio">El premio</label>
+  <input id="premio" maxlength="40">
+  <p class="ayuda" style="margin-top:6px">El último círculo sale marcado como regalo 🎁. Cambia el texto si quieres, ej. “¡El 8º corte es gratis!”.</p>
+  <label>Color</label>
+  <div class="opc colores" id="colores"></div>
+</section>
+
+<section class="paso">
+  <h2><span class="num">3</span> Atrás de la tarjeta <span class="opcional" style="font-size:14px">(opcional)</span></h2>
+  <div class="fila">
+    <div><label for="tel">WhatsApp o teléfono</label><input id="tel" inputmode="tel" placeholder="Ej. 55 1234 5678" maxlength="25"></div>
+    <div><label for="insta">Instagram</label><input id="insta" placeholder="Ej. @cafelaesquina" maxlength="30"></div>
+  </div>
+  <label for="reglas">Reglas cortitas</label>
+  <input id="reglas" maxlength="70" placeholder="1 sello por visita · No acumulable">
+  <label class="chk"><input type="checkbox" id="dos" checked> En la primera visita regalo 2 sellos para empezar</label>
+  <button class="btn prin" id="armar" type="button">Hacer mi tarjeta ✨</button>
+</section>
+
+<section id="resultado" style="display:none">
+  <section class="paso">
+    <h2><span class="num">4</span> Tu tarjeta</h2>
+    <p class="ayuda">Tamaño de tarjeta de presentación (8.5 × 5.5 cm).</p>
+    <div class="et-lienzo">Frente</div>
+    <canvas id="frente" class="lienzo" width="1020" height="660"></canvas>
+    <div class="et-lienzo">Reverso</div>
+    <canvas id="reverso" class="lienzo" width="1020" height="660"></canvas>
+    <div class="acc">
+      <button class="btn prin" id="bajarFrente" type="button">⬇️ Descargar frente (imagen)</button>
+      <button class="mini" id="bajarReverso" type="button">⬇️ Descargar reverso</button>
+      <button class="mini" id="verHoja" type="button">🖨️ Hoja para imprimir</button>
+    </div>
+  </section>
+
+  <section class="paso" id="zonaHoja">
+    <h2>🖨️ Hoja para imprimir</h2>
+    <p class="ayuda">Hoja tamaño carta con 10 tarjetas. Imprime en cartulina o papel grueso y corta por las rayitas grises. Para que salgan de los dos lados: imprime la hoja de frentes, voltea el papel y vuelve a meterlo para imprimir la de reversos.</p>
+    <div class="cara" id="cara"><button type="button" data-c="f" class="si">Frentes</button><button type="button" data-c="r">Reversos</button></div>
+    <canvas id="hoja" class="lienzo hoja" width="2550" height="3300"></canvas>
+    <div class="acc">
+      <button class="btn prin" id="bajarHoja" type="button">⬇️ Descargar hoja (imagen)</button>
+      <button class="mini" id="imprHoja" type="button">🖨️ Imprimir</button>
+    </div>
+    <p class="ayuda" style="margin-top:10px">Si tu impresora la achica un poquito para que quepa, no pasa nada: todas salen iguales.</p>
+  </section>
+
+  <section class="paso">
+    <h2><span class="num">5</span> Versión digital para WhatsApp</h2>
+    <p class="ayuda">Mándala a tus clientes o súbela a tu estado para anunciar que ya tienes tarjeta de sellos.</p>
+    <canvas id="cuadro" class="lienzo" width="1080" height="1080"></canvas>
+    <div class="acc"><button class="btn prin" id="bajarCuadro" type="button">⬇️ Descargar imagen para WhatsApp</button></div>
+    <label for="msj">Mensaje para anunciarla</label>
+    <textarea id="msj" class="msj"></textarea>
+    <div class="acc">
+      <a class="wa" id="mandar" target="_blank" rel="noopener">💬 Mandar por WhatsApp</a>
+      <button class="mini" id="copiar" type="button">📋 Copiar</button>
+    </div>
+  </section>
+
+  <section class="paso consejos">
+    <h2>💡 Para que sí funcione</h2>
+    <ul>
+      <li><b>Regala el primer sello:</b> en la primera visita pon 2 sellos. Cuando ya llevan avance, les dan más ganas de llenarla.</li>
+      <li><b>Pon las tarjetas en el mostrador</b>, a la vista, y ofrécela tú al cobrar: “¿Ya tienes tu tarjeta?”.</li>
+      <li><b>Sella con un sello de goma o firma con un plumón</b> (siempre el mismo color) para que nadie la llene solo.</li>
+      <li><b>Anota en una libreta</b> quién tiene tarjeta y cuántos sellos lleva, por si la pierden.</li>
+      <li>Cuando alguien la llene, <b>entrega el premio con gusto</b> y dale su tarjeta nueva en ese momento.</li>
+      <li>Tus datos se quedan guardados en este celular para la próxima vez.</li>
+    </ul>
+  </section>
+</section>
+
+<footer>Herramienta gratis de <b>@ia.con.hector</b> · Automatiza tu negocio con IA</footer>
+</div>
+<div id="zonaImpr"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const GUARDA="sellos_v1";
+const FUENTE='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+const ICONOS=["☕","💈","🚗","💅","🌮","🍦","🥐","🐶","👕","⭐"];
+const CUANTOS=[6,8,10,12];
+// fondo, acento, texto, si es claro
+const COLORES=[
+  {n:"Verde",bg:"#123C32",ac:"#1fc95c",tx:"#ffffff"},
+  {n:"Café",bg:"#3b2416",ac:"#e8b27a",tx:"#fff6ec"},
+  {n:"Rosa",bg:"#fbe1ea",ac:"#d6336c",tx:"#4a1028",claro:true},
+  {n:"Azul",bg:"#14213d",ac:"#fca311",tx:"#ffffff"},
+  {n:"Negro",bg:"#151515",ac:"#d4af37",tx:"#f5f0e1"}
+];
+const W=1020,H=660;
+let st={icono:0,n:10,color:0,premioTocado:false,cara:"f"};
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("si");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("si"),1900)}
+const premioAuto=n=>`¡La ${n}ª es gratis!`;
+
+// ---- botones de opciones ----
+function opciones(id,lista,pintarUno,clave){
+  const c=$(id);c.innerHTML="";
+  lista.forEach((v,i)=>{const b=document.createElement("button");b.type="button";pintarUno(b,v,i);b.onclick=()=>{st[clave]=clave==="n"?v:i;if(clave==="n"&&!st.premioTocado)$("premio").value=premioAuto(v);marcar();cambio()};c.appendChild(b)});
+}
+function marcar(){
+  [...$("iconos").children].forEach((b,i)=>b.classList.toggle("si",i===st.icono));
+  [...$("cuantos").children].forEach((b,i)=>b.classList.toggle("si",CUANTOS[i]===st.n));
+  [...$("colores").children].forEach((b,i)=>b.classList.toggle("si",i===st.color));
+}
+opciones("iconos",ICONOS,(b,v)=>{b.textContent=v;b.setAttribute("aria-label","Dibujo "+v)},"icono");
+opciones("cuantos",CUANTOS,(b,v)=>{b.textContent=v+" sellos"},"n");
+opciones("colores",COLORES,(b,v)=>{b.style.background=`linear-gradient(135deg,${v.bg} 55%,${v.ac} 55%)`;b.setAttribute("aria-label","Color "+v.n);b.title=v.n},"color");
+
+// ---- utilidades de dibujo ----
+function redondo(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function encajar(ctx,texto,maxAncho,maxRen,tam,minTam,peso){
+  for(let t=tam;t>=minTam;t-=2){
+    ctx.font=`${peso} ${t}px ${FUENTE}`;
+    const pal=texto.split(/\s+/),ren=[];let act="";
+    pal.forEach(p=>{const pr=act?act+" "+p:p;if(ctx.measureText(pr).width<=maxAncho||!act)act=pr;else{ren.push(act);act=p}});
+    if(act)ren.push(act);
+    if(ren.length<=maxRen&&ren.every(r=>ctx.measureText(r).width<=maxAncho))return{ren,t};
+  }
+  ctx.font=`${peso} ${minTam}px ${FUENTE}`;return{ren:[texto],t:minTam};
+}
+function texto(ctx,txt,x,y,ancho,tam,minTam,peso,color,maxR,alinear){
+  const r=encajar(ctx,txt,ancho,maxR||1,tam,minTam,peso);ctx.fillStyle=color;ctx.textAlign=alinear||"center";ctx.textBaseline="middle";
+  const h=r.t*1.12,y0=y-(r.ren.length-1)*h/2;r.ren.forEach((l,i)=>ctx.fillText(l,x,y0+i*h));return r;
+}
+function emoji(ctx,e,x,y,tam){ctx.font=`${tam}px ${EMOJI}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#000";ctx.fillText(e,x,y+tam*.05)}
+function alfa(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+
+function datos(){
+  return{neg:$("negocio").value.trim()||"Mi negocio",ico:ICONOS[st.icono],n:st.n,premio:$("premio").value.trim()||premioAuto(st.n),
+    col:COLORES[st.color],tel:$("tel").value.trim(),insta:$("insta").value.trim(),reglas:$("reglas").value.trim()};
+}
+
+// ---- frente (en coordenadas de 1020x660) ----
+function frente(ctx,d){
+  const c=d.col;
+  ctx.fillStyle=c.bg;ctx.fillRect(0,0,W,H);
+  // adorno: círculo grande de color en la esquina
+  ctx.fillStyle=alfa(c.ac,c.claro?.18:.14);ctx.beginPath();ctx.arc(W-40,40,190,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=c.ac;ctx.fillRect(0,H-16,W,16);
+  // ícono y nombre
+  ctx.fillStyle=c.ac;ctx.beginPath();ctx.arc(104,104,62,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=c.claro?"#fff":alfa("#ffffff",.92);ctx.beginPath();ctx.arc(104,104,52,0,Math.PI*2);ctx.fill();
+  emoji(ctx,d.ico,104,104,62);
+  ctx.font=`700 22px ${FUENTE}`;ctx.fillStyle=alfa(c.tx,.7);ctx.textAlign="left";ctx.textBaseline="middle";
+  ctx.fillText("TARJETA DE SELLOS",190,56);
+  texto(ctx,d.neg,190,108,W-230,58,30,"800",c.tx,1,"left");
+  texto(ctx,d.premio,190,164,W-230,38,24,"800",c.ac,1,"left");
+  // sellos en 2 filas
+  const cols=d.n/2,mx=50,celda=(W-mx*2)/cols,r=Math.min(celda*.4,82),ys=[318,512];
+  for(let i=0;i<d.n;i++){
+    const fila=Math.floor(i/cols),col=i%cols,x=mx+celda*(col+.5),y=ys[fila],ult=i===d.n-1;
+    if(ult){
+      ctx.fillStyle=c.ac;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+      emoji(ctx,"🎁",x,y-r*.16,r*.78);
+      ctx.font=`900 ${Math.round(r*.3)}px ${FUENTE}`;ctx.fillStyle=c.claro?"#fff":c.bg;ctx.textAlign="center";ctx.fillText("GRATIS",x,y+r*.56);
+    }else{
+      ctx.fillStyle=c.claro?"#ffffff":alfa("#ffffff",.08);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+      ctx.setLineDash([10,8]);ctx.lineWidth=4;ctx.strokeStyle=alfa(c.claro?c.ac:c.tx,.55);ctx.beginPath();ctx.arc(x,y,r-3,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.font=`800 ${Math.round(r*.55)}px ${FUENTE}`;ctx.fillStyle=alfa(c.claro?c.ac:c.tx,.28);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(i+1),x,y+2);
+    }
+  }
+}
+// ---- reverso ----
+function reverso(ctx,d){
+  const c=d.col;
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=c.claro?c.ac:c.bg;ctx.fillRect(0,0,W,120);
+  ctx.fillStyle=c.claro?"#fff":c.ac;ctx.fillRect(0,120,W,8);
+  emoji(ctx,d.ico,72,60,54);
+  texto(ctx,d.neg,120,62,W-160,46,26,"800","#ffffff",1,"left");
+  const oscuro=c.claro?c.tx:c.bg;
+  texto(ctx,"¿Cómo funciona?",W/2,190,W-120,42,28,"800",oscuro,1);
+  texto(ctx,`Junta ${d.n} sellos y ${d.premio.replace(/^¡|!$/g,"").replace(/^./,m=>m.toLowerCase())}`,W/2,252,W-120,34,22,"600","#333",1);
+  texto(ctx,d.reglas||"Te ponemos 1 sello en cada visita",W/2,312,W-120,28,20,"500","#666",2);
+  // línea para el nombre
+  ctx.font=`600 30px ${FUENTE}`;ctx.fillStyle="#444";ctx.textAlign="left";ctx.textBaseline="alphabetic";ctx.fillText("Nombre:",80,432);
+  ctx.strokeStyle="#bbb";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(210,434);ctx.lineTo(W-80,434);ctx.stroke();
+  // contacto
+  const cont=[d.tel?"📞 "+d.tel:"",d.insta?"📷 "+(d.insta.startsWith("@")?d.insta:"@"+d.insta):""].filter(Boolean).join("     ");
+  ctx.fillStyle=alfa(c.claro?c.ac:c.bg,.08);ctx.fillRect(0,H-150,W,150);
+  if(cont)texto(ctx,cont,W/2,H-90,W-100,36,22,"700",oscuro,1);
+  else texto(ctx,"¡Gracias por tu preferencia!",W/2,H-90,W-100,36,22,"700",oscuro,1);
+  ctx.fillStyle=c.claro?c.ac:c.bg;ctx.fillRect(0,H-16,W,16);
+}
+function pintarEn(id,fn,d){const ctx=$(id).getContext("2d");ctx.setTransform(1,0,0,1,0,0);fn(ctx,d)}
+
+// ---- hoja carta 300 dpi: 2 columnas × 5 filas ----
+function hoja(cara,d){
+  const c=$("hoja"),ctx=c.getContext("2d"),SW=c.width,SH=c.height;
+  const cw=1004,ch=650,gap=60,mx=(SW-2*cw-gap)/2,my=(SH-5*ch)/2,k=cw/W;
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,SW,SH);
+  for(let i=0;i<10;i++){
+    const x=mx+(i%2)*(cw+gap),y=my+Math.floor(i/2)*ch;
+    ctx.save();ctx.translate(x,y);ctx.scale(k,ch/H);ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();(cara==="r"?reverso:frente)(ctx,d);ctx.restore();
+  }
+  // rayitas de corte (grises, finitas)
+  ctx.strokeStyle="#b5b5b5";ctx.lineWidth=2;
+  const xs=[mx,mx+cw,mx+cw+gap,mx+2*cw+gap],ys=[];for(let r=0;r<=5;r++)ys.push(my+r*ch);
+  ys.forEach(y=>{ctx.beginPath();ctx.moveTo(8,y);ctx.lineTo(mx-14,y);ctx.moveTo(SW-8,y);ctx.lineTo(SW-mx+14,y);ctx.moveTo(mx+cw+10,y);ctx.lineTo(mx+cw+gap-10,y);ctx.stroke()});
+  xs.forEach(x=>{ctx.beginPath();ctx.moveTo(x,2);ctx.lineTo(x,my-6);ctx.moveTo(x,SH-2);ctx.lineTo(x,SH-my+6);ctx.stroke()});
+  ctx.strokeStyle="rgba(0,0,0,.12)";ctx.lineWidth=1;
+  for(let i=0;i<10;i++){const x=mx+(i%2)*(cw+gap),y=my+Math.floor(i/2)*ch;ctx.strokeRect(x+.5,y+.5,cw-1,ch-1)}
+}
+
+// ---- imagen cuadrada para WhatsApp ----
+function cuadro(d){
+  const c=$("cuadro"),ctx=c.getContext("2d"),S=1080,col=d.col;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle="#f6f2ea";ctx.fillRect(0,0,S,S);
+  ctx.fillStyle=alfa(col.ac,.25);ctx.beginPath();ctx.arc(S-60,80,240,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(70,S-40,200,0,Math.PI*2);ctx.fill();
+  const osc=col.claro?col.tx:col.bg;
+  texto(ctx,"¡Ya tenemos tarjeta de sellos!",S/2,130,S-120,64,36,"900",osc,2);
+  texto(ctx,d.neg,S/2,225,S-140,40,26,"700","#555",1);
+  // tarjeta con sombra y un poco girada
+  const k=.88,cw=W*k,chh=H*k;
+  ctx.save();ctx.translate(S/2,575);ctx.rotate(-.035);
+  ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=40;ctx.shadowOffsetY=18;
+  ctx.fillStyle=col.bg;redondo(ctx,-cw/2,-chh/2,cw,chh,26);ctx.fill();
+  ctx.shadowColor="transparent";
+  redondo(ctx,-cw/2,-chh/2,cw,chh,26);ctx.clip();ctx.translate(-cw/2,-chh/2);ctx.scale(k,k);frente(ctx,d);
+  ctx.restore();
+  ctx.fillStyle=col.claro?col.ac:col.bg;redondo(ctx,90,900,S-180,110,55);ctx.fill();
+  texto(ctx,`Junta ${d.n} sellos · ${d.premio}`,S/2,955,S-240,44,26,"800","#fff",1);
+}
+
+// ---- mensaje ----
+function mensaje(d){
+  const cont=[d.tel?"📞 "+d.tel:"",d.insta?"📷 "+(d.insta.startsWith("@")?d.insta:"@"+d.insta):""].filter(Boolean).join("\n");
+  return `¡Hola! 😊 En ${d.neg} estrenamos *tarjeta de sellos* ${d.ico}\n\nCada vez que vengas te ponemos un sello y al juntar ${d.n}: ${d.premio} 🎁`+
+    ($("dos").checked?`\n\nY en tu primera visita te regalamos 2 sellos para empezar 🎉`:"")+
+    `\n\nPídela la próxima vez que vengas.`+(cont?`\n\n${cont}`:"");
+}
+function actWa(){$("mandar").href="https://wa.me/?text="+encodeURIComponent($("msj").value);const ta=$("msj");requestAnimationFrame(()=>{ta.style.height="auto";ta.style.height=(ta.scrollHeight+4)+"px"})}
+$("msj").addEventListener("input",actWa);
+$("copiar").onclick=()=>{
+  const t=$("msj").value,fin=()=>toast("Mensaje copiado");
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(fin,()=>{$("msj").select();document.execCommand("copy");fin()});else{$("msj").select();document.execCommand("copy");fin()}
+};
+
+// ---- descargar e imprimir ----
+function nombreArch(base){const n=($("negocio").value.trim()||"mi-negocio").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase();return base+"-"+n+".png"}
+function bajar(id,base){
+  $(id).toBlob(b=>{if(!b){toast("No se pudo crear la imagen");return}const a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download=nombreArch(base);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Imagen descargada")},"image/png");
+}
+$("bajarFrente").onclick=()=>bajar("frente","tarjeta-sellos-frente");
+$("bajarReverso").onclick=()=>bajar("reverso","tarjeta-sellos-reverso");
+$("bajarCuadro").onclick=()=>bajar("cuadro","tarjeta-sellos-whatsapp");
+$("bajarHoja").onclick=()=>bajar("hoja",st.cara==="r"?"hoja-reversos":"hoja-frentes");
+$("verHoja").onclick=()=>{hoja(st.cara,datos());$("zonaHoja").style.display="block";$("zonaHoja").scrollIntoView({behavior:"smooth"})};
+[...$("cara").children].forEach(b=>b.onclick=()=>{st.cara=b.dataset.c;[...$("cara").children].forEach(x=>x.classList.toggle("si",x===b));hoja(st.cara,datos())});
+$("imprHoja").onclick=()=>{
+  const z=$("zonaImpr");z.innerHTML="";const im=new Image();im.alt="";im.src=$("hoja").toDataURL("image/png");z.appendChild(im);
+  setTimeout(()=>window.print(),300);
+};
+
+// ---- armar ----
+let listo=false;
+function armar(){
+  const d=datos();
+  pintarEn("frente",frente,d);pintarEn("reverso",reverso,d);cuadro(d);
+  if($("zonaHoja").style.display==="block")hoja(st.cara,d);
+  $("msj").value=mensaje(d);actWa();
+  $("resultado").style.display="block";listo=true;guardar();
+}
+function cambio(){guardar();if(listo)armar()}
+$("armar").onclick=()=>{armar();toast("¡Tu tarjeta está lista!");$("resultado").scrollIntoView({behavior:"smooth"})};
+$("premio").addEventListener("input",()=>{st.premioTocado=$("premio").value.trim()!=="";cambio()});
+["negocio","tel","insta","reglas"].forEach(id=>$(id).addEventListener("input",cambio));
+$("dos").addEventListener("change",cambio);
+$("ejemplo").onclick=()=>{
+  $("negocio").value="Café La Esquina";st.icono=0;st.n=10;st.color=1;st.premioTocado=false;$("premio").value=premioAuto(10);
+  $("tel").value="55 1234 5678";$("insta").value="@cafelaesquina";$("reglas").value="1 sello por visita · No acumulable con otras promociones";
+  marcar();armar();toast("Ejemplo listo: baja para verlo");
+};
+function guardar(){try{localStorage.setItem(GUARDA,JSON.stringify({neg:$("negocio").value,premio:$("premio").value,tel:$("tel").value,insta:$("insta").value,reglas:$("reglas").value,dos:$("dos").checked,icono:st.icono,n:st.n,color:st.color,pt:st.premioTocado,listo}))}catch(e){}}
+
+let g=null;try{g=JSON.parse(localStorage.getItem(GUARDA)||"null")}catch(e){}
+if(g){
+  $("negocio").value=g.neg||"";$("tel").value=g.tel||"";$("insta").value=g.insta||"";$("reglas").value=g.reglas||"";$("dos").checked=g.dos!==false;
+  if(ICONOS[g.icono])st.icono=g.icono;if(CUANTOS.includes(g.n))st.n=g.n;if(COLORES[g.color])st.color=g.color;st.premioTocado=!!g.pt;
+  $("premio").value=st.premioTocado&&g.premio?g.premio:premioAuto(st.n);
+}else $("premio").value=premioAuto(st.n);
+marcar();
+if(g&&g.listo){const r=()=>armar();document.fonts&&document.fonts.ready?document.fonts.ready.then(r):r()}
+})();
+</script>
+</body>
+</html>

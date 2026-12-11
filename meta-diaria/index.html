@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu meta de ventas del día</title>
+<meta name="description" content="Pon tus gastos del mes y cuánto te deja cada venta: te digo cuántas ventas necesitas al día para no perder y llevas la cuenta de cada día.">
+<style>
+:root{--fondo:#0d1110;--tarj:#161c1a;--borde:#26302c;--txt:#eef3f0;--suave:#9aa8a2;--verde:#1fc95c;--verde2:#123C32;--rojo:#ff5a5a;--amar:#ffc93c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.envol{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:10px 0 6px}
+.chip{display:inline-block;background:var(--verde2);color:var(--verde);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;letter-spacing:.3px}
+h1{font-size:28px;line-height:1.15;margin:12px 0 8px}
+h1 b{color:var(--verde)}
+.sub{color:var(--suave);margin:0 0 6px}
+.priv{font-size:13px;color:var(--suave);margin-top:8px}
+.paso{background:var(--tarj);border:1px solid var(--borde);border-radius:18px;padding:18px 16px;margin-top:16px}
+.paso h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#062012;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ayuda{color:var(--suave);font-size:14px;margin:2px 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,select{width:100%;background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:12px;font:inherit}
+input:focus,select:focus{outline:2px solid var(--verde);border-color:transparent}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 17px system-ui,sans-serif;cursor:pointer;margin-top:14px;text-align:center}
+.btn.prin{background:var(--verde);color:#062012}
+.btn.sec{background:transparent;color:var(--verde);border:1px solid var(--verde)}
+.enlace{background:none;border:0;color:var(--verde);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0}
+.aviso{background:#2a2410;border:1px solid #4a3f14;color:#ffe08a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.nota{color:var(--suave);font-size:13px;margin-top:6px}
+.item{display:grid;grid-template-columns:1fr 130px 40px;gap:8px;align-items:center;margin-top:8px}
+.pesos{position:relative}
+.pesos span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--suave);pointer-events:none}
+.pesos input{padding-left:24px}
+.quitar{height:44px;background:none;border:1px solid var(--borde);border-radius:12px;color:var(--suave);font-size:16px;cursor:pointer}
+.agregar{display:block;width:100%;background:none;border:1px dashed var(--verde);color:var(--verde);border-radius:12px;padding:11px;font:700 15px system-ui,sans-serif;cursor:pointer;margin-top:10px}
+.suma{display:flex;justify-content:space-between;margin-top:12px;font-weight:700}
+.suma b{color:var(--verde)}
+.opc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opc button{background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:11px 4px;font:600 15px system-ui,sans-serif;cursor:pointer}
+.opc button.si{background:var(--verde2);border-color:var(--verde);color:var(--verde)}
+.opc3{grid-template-columns:repeat(3,1fr)}
+#resultado,#seguimiento{display:none}
+.meta{background:linear-gradient(180deg,#123C32,#0b201b);border:1px solid var(--verde);border-radius:20px;padding:22px 16px;margin-top:16px;text-align:center}
+.meta .et{font-weight:700;color:#a8f0c2}
+.meta .grande{font-size:clamp(56px,18vw,84px);font-weight:900;line-height:1;margin:6px 0;color:var(--verde);font-variant-numeric:tabular-nums}
+.meta .grande small{font-size:.32em;font-weight:800}
+.meta .din{color:#d6f7e3}
+.meta2{display:flex;gap:12px;align-items:center;background:var(--tarj);border:1px solid var(--borde);border-radius:16px;padding:14px;margin-top:12px}
+.meta2 .ico{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--verde2)}
+.meta2 b{color:var(--amar);font-size:20px}
+.meta2 p{margin:2px 0 0;color:var(--suave);font-size:14px}
+.cuenta{background:#0f1513;border:1px dashed var(--borde);border-radius:14px;padding:12px;margin-top:12px;font-size:14px;color:var(--suave)}
+.cuenta b{color:var(--txt)}
+.hoy-in{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grande-in{font-size:24px!important;font-weight:800;text-align:center}
+.hoybar{margin-top:16px}
+.hoybar .pista{position:relative;height:30px;background:#0f1513;border-radius:10px;overflow:hidden;border:1px solid var(--borde)}
+.hoybar .llen{height:100%;border-radius:9px;transition:width .4s}
+.hoybar .linea{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff;opacity:.8}
+.hoybar .txt{display:flex;justify-content:space-between;font-size:13px;color:var(--suave);margin-top:4px}
+.estado{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:700;font-size:16px}
+.estado.bien{background:#10261b;border:1px solid #1b5a34;color:#a8f0c2}
+.estado.mal{background:#2a1212;border:1px solid #6a2029;color:#ffc2c2}
+.estado small{display:block;font-weight:500;font-size:14px;opacity:.9;margin-top:2px}
+.graf{display:flex;align-items:flex-end;gap:4px;height:170px;position:relative;margin-top:18px;padding-bottom:22px;border-bottom:1px solid var(--borde)}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;cursor:pointer;background:none;border:0;padding:0;color:inherit;font:inherit}
+.col .b{width:100%;border-radius:6px 6px 2px 2px;min-height:3px}
+.col .v{font-size:10px;color:var(--suave);margin-bottom:2px;font-variant-numeric:tabular-nums}
+.col .d{position:absolute;bottom:-20px;font-size:11px;color:var(--suave)}
+.col.hoy .d{color:var(--txt);font-weight:800}
+.graf .meta-l{position:absolute;left:0;right:0;border-top:2px dashed var(--amar);pointer-events:none}
+.graf .meta-l span{position:absolute;left:0;top:-19px;font-size:11px;color:var(--amar);font-weight:700;background:var(--tarj);padding:0 4px}
+.mesres{border-radius:16px;padding:16px;margin-top:14px;text-align:center}
+.mesres.bien{background:#10261b;border:1px solid #1b5a34}
+.mesres.mal{background:#2a1212;border:1px solid #6a2029}
+.mesres .v{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+.mesres.bien .v{color:var(--verde)}
+.mesres.mal .v{color:var(--rojo)}
+.mesres p{margin:4px 0 0;font-size:14px;color:var(--suave)}
+.lista{margin-top:12px}
+.dia{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--borde);font-size:15px}
+.dia .f{flex:1}
+.dia .n{font-weight:800;font-variant-numeric:tabular-nums}
+.dia .p{width:10px;height:10px;border-radius:50%;flex:none}
+.dia button{background:#0f1513;border:1px solid var(--borde);border-radius:10px;color:var(--txt);padding:7px 10px;cursor:pointer;font-size:14px}
+.consejos li{margin:8px 0;color:var(--suave);font-size:14px}
+.consejos b{color:var(--txt)}
+footer{text-align:center;color:var(--suave);font-size:13px;margin-top:28px}
+footer b{color:var(--txt)}
+.toast{white-space:nowrap;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--verde);color:#062012;font-weight:700;padding:11px 18px;border-radius:99px;transition:transform .3s;z-index:20}
+.toast.si{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="envol">
+<header>
+  <span class="chip">GRATIS · SIN INSTALAR NADA</span>
+  <h1>Tu <b>meta de ventas</b> del día</h1>
+  <p class="sub">Pon tus gastos del mes y cuánto te deja cada venta: te digo cuántas ventas necesitas cada día para no perder… y llevas la cuenta día por día.</p>
+  <p class="priv">🔒 Todo se queda aquí mismo en tu celular. Nada se sube a internet.</p>
+  <button class="enlace" id="ejemplo" type="button">Llenar con un ejemplo para probar</button>
+</header>
+
+<section class="paso">
+  <h2><span class="num">1</span> Tus gastos fijos del mes</h2>
+  <p class="ayuda">Lo que pagas cada mes aunque no vendas nada.</p>
+  <div id="fijos"></div>
+  <button class="agregar" id="masFijo" type="button">➕ Agregar otro gasto</button>
+  <div class="suma"><span>Total al mes</span><b id="totFijos">$0</b></div>
+</section>
+
+<section class="paso">
+  <h2><span class="num">2</span> Tus ventas</h2>
+  <label>¿Cuántos días abres al mes?</label>
+  <div class="opc opc3" id="diasOpc"><button type="button" data-d="26">26 días</button><button type="button" data-d="30">30 días</button><button type="button" data-d="otro">Otro</button></div>
+  <input id="dias" type="number" inputmode="numeric" min="1" max="31" value="26" style="margin-top:8px" aria-label="Días que abres al mes">
+  <label for="ticket">¿Cuánto vale una venta, en promedio?</label>
+  <div class="pesos"><span>$</span><input id="ticket" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. 100"></div>
+  <p class="nota">Suma lo que vendiste en una semana y divídelo entre el número de ventas (o clientes).</p>
+  <label>De cada venta, ¿cuánto te queda después de pagar lo que vendiste?</label>
+  <div class="opc" id="modoOpc"><button type="button" data-m="pesos">En pesos</button><button type="button" data-m="pct">En porcentaje (%)</button></div>
+  <div class="pesos" id="cajaPesos" style="margin-top:8px"><span>$</span><input id="queda" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. 50" aria-label="Pesos que te quedan por venta"></div>
+  <div id="cajaPct" style="margin-top:8px" hidden><input id="pct" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="Ej. 50 (%)" aria-label="Porcentaje que te queda por venta"></div>
+  <p class="nota">Ejemplo: si vendes algo en $100 y a ti te costó $50 (ingredientes, mercancía), te quedan $50, o sea 50%.</p>
+  <label for="deseo">¿Cuánto quieres ganar al mes, libre? <span style="color:var(--suave);font-weight:400">(opcional)</span></label>
+  <div class="pesos"><span>$</span><input id="deseo" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. 15000"></div>
+  <button class="btn prin" id="calcular" type="button">Ver mi meta del día 🎯</button>
+  <div id="falta"></div>
+</section>
+
+<section id="resultado" aria-live="polite">
+  <div class="meta">
+    <div class="et">Necesitas al día, para no perder</div>
+    <div class="grande"><span id="nMeta">0</span> <small>ventas</small></div>
+    <div class="din" id="dinMeta"></div>
+  </div>
+  <div class="meta2" id="cajaDeseo"><div class="ico">🚀</div><div><div id="etDeseo"></div><b id="nDeseo"></b><p id="dinDeseo"></p></div></div>
+  <div class="cuenta" id="cuenta"></div>
+</section>
+
+<section class="paso" id="seguimiento">
+  <h2><span class="num">3</span> ¿Cuántas ventas hiciste hoy?</h2>
+  <p class="ayuda">Anótalo al cerrar. Se guarda en este celular y vas viendo cómo vas.</p>
+  <div class="hoy-in">
+    <div><label for="fecha">Día</label><input id="fecha" type="date"></div>
+    <div><label for="ventas">Ventas</label><input id="ventas" class="grande-in" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+  </div>
+  <button class="btn prin" id="anotar" type="button">Guardar el día ✅</button>
+  <div id="hoyRes"></div>
+
+  <h2 style="margin-top:26px">📊 Tus últimos 14 días</h2>
+  <p class="ayuda">Verde = llegaste a la meta. Rojo = te faltó. Toca una barra para corregir ese día.</p>
+  <div class="graf" id="graf"></div>
+  <div id="mesRes"></div>
+  <div class="lista" id="lista"></div>
+</section>
+
+<section class="paso consejos">
+  <h2>💡 Para llegar a tu meta</h2>
+  <ul>
+    <li><b>Mírala todos los días al abrir.</b> Si sabes que son 28, a mediodía ya sabes si vas bien o tienes que moverte.</li>
+    <li><b>Si te faltan ventas, escríbele a tus clientes de siempre</b> por WhatsApp con algo del día. Es lo más rápido.</li>
+    <li><b>Sube lo que te deja cada venta:</b> ofrece un extra (bebida, postre, accesorio) o un combo. Así necesitas menos ventas.</li>
+    <li><b>Baja un gasto fijo</b> que no te sirva: cada peso que quitas baja tu meta de todos los días.</li>
+    <li>Es una cuenta aproximada: no incluye impuestos ni gastos que cambian mucho de un mes a otro.</li>
+  </ul>
+</section>
+
+<footer>Herramienta gratis de <b>@ia.con.hector</b> · Automatiza tu negocio con IA</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const GUARDA="meta_v1",GDIAS="meta_dias_v1";
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)&&n>0?n:0};
+const pesoR=n=>(n<0?"-":"")+"$"+Math.round(Math.abs(n)).toLocaleString("es-MX");
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let modo="pesos",registro={},listo=false;
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("si");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("si"),1900)}
+// fecha local (no UTC)
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const hoy=()=>ymd(new Date());
+const deYmd=s=>{const[a,m,d]=s.split("-").map(Number);return new Date(a,m-1,d)};
+const bonitaFecha=s=>deYmd(s).toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"});
+
+// ---- gastos ----
+function filaFijo(d){
+  d=d||{};
+  const f=document.createElement("div");f.className="item";
+  f.innerHTML=`<input class="n" placeholder="Ej. Renta" aria-label="Gasto"><div class="pesos"><span>$</span><input class="c" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="Cuánto al mes"></div><button class="quitar" type="button" aria-label="Quitar">✕</button>`;
+  f.querySelector(".n").value=d.n||"";f.querySelector(".c").value=d.c||"";
+  f.querySelector(".quitar").onclick=()=>{f.remove();calc()};
+  f.addEventListener("input",calc);
+  return f;
+}
+const leerFijos=()=>[...$("fijos").children].map(f=>({n:f.querySelector(".n").value,c:f.querySelector(".c").value}));
+$("masFijo").onclick=()=>{const f=filaFijo();$("fijos").appendChild(f);f.querySelector(".n").focus()};
+
+// ---- opciones ----
+function marcar(){
+  const d=$("dias").value;
+  [...$("diasOpc").children].forEach(b=>b.classList.toggle("si",b.dataset.d===d||(b.dataset.d==="otro"&&d!=="26"&&d!=="30")));
+  [...$("modoOpc").children].forEach(b=>b.classList.toggle("si",b.dataset.m===modo));
+  $("cajaPesos").hidden=modo!=="pesos";$("cajaPct").hidden=modo!=="pct";
+}
+[...$("diasOpc").children].forEach(b=>b.onclick=()=>{if(b.dataset.d!=="otro")$("dias").value=b.dataset.d;else{$("dias").value="";$("dias").focus()}marcar();calc()});
+[...$("modoOpc").children].forEach(b=>b.onclick=()=>{modo=b.dataset.m;marcar();calc()});
+
+// ---- cuentas ----
+function cuentas(){
+  const fijos=leerFijos().reduce((s,f)=>s+num(f.c),0);
+  const dias=Math.min(31,Math.round(num($("dias").value)));
+  const ticket=num($("ticket").value);
+  const queda=modo==="pct"?ticket*Math.min(100,num($("pct").value))/100:num($("queda").value);
+  const deseo=num($("deseo").value);
+  const ok=fijos>0&&dias>0&&queda>0;
+  const fijoDia=dias?fijos/dias:0;
+  const meta=ok?Math.ceil(fijoDia/queda-1e-9):0;
+  const metaDeseo=ok&&deseo?Math.ceil((fijos+deseo)/dias/queda-1e-9):0;
+  return{fijos,dias,ticket,queda,deseo,ok,fijoDia,meta,metaDeseo};
+}
+function calc(){
+  const c=cuentas();
+  $("totFijos").textContent=pesoR(c.fijos);
+  marcar();guardar();
+  if(listo)pintar(c);
+}
+function pintar(c){
+  const e=$("falta");e.innerHTML="";
+  if(!c.ok){
+    e.innerHTML=`<div class="aviso">${!c.fijos?"Pon al menos un gasto fijo del mes (paso 1).":!c.dias?"Pon cuántos días abres al mes.":modo==="pct"&&!c.ticket?"Pon cuánto vale una venta para sacar el porcentaje.":"Pon cuánto te queda de cada venta. Si no te queda nada, nunca vas a cubrir tus gastos."}</div>`;
+    $("resultado").style.display="none";$("seguimiento").style.display="none";return false;
+  }
+  $("nMeta").textContent=c.meta.toLocaleString("es-MX");
+  $("dinMeta").textContent=c.ticket?`Unos ${pesoR(c.meta*c.ticket)} de venta al día`:"";
+  if(c.deseo){
+    $("cajaDeseo").style.display="flex";
+    $("etDeseo").textContent=`Para ganar ${pesoR(c.deseo)} al mes:`;
+    $("nDeseo").textContent=`${c.metaDeseo.toLocaleString("es-MX")} ventas al día`;
+    $("dinDeseo").textContent=c.ticket?`Unos ${pesoR(c.metaDeseo*c.ticket)} de venta al día.`:"";
+  }else $("cajaDeseo").style.display="none";
+  $("cuenta").innerHTML=`🧮 <b>La cuenta:</b> ${pesoR(c.fijos)} de gastos ÷ ${c.dias} días = <b>${pesoR(c.fijoDia)} al día</b>. Cada venta te deja ${pesoR(c.queda)} → ${pesoR(c.fijoDia)} ÷ ${pesoR(c.queda)} = <b>${c.meta} ventas</b>${Math.abs(c.fijoDia/c.queda-c.meta)>1e-9?" (redondeado hacia arriba)":""}.`;
+  $("resultado").style.display="block";$("seguimiento").style.display="block";
+  pintarDias(c);
+  return true;
+}
+$("calcular").onclick=()=>{listo=true;if(pintar(cuentas())){guardar();$("resultado").scrollIntoView({behavior:"smooth"})}};
+["dias","ticket","queda","pct","deseo"].forEach(id=>$(id).addEventListener("input",calc));
+
+// ---- seguimiento diario ----
+function guardarDias(){try{localStorage.setItem(GDIAS,JSON.stringify(registro))}catch(e){}}
+function estadoDia(n,c){
+  const k=n-c.meta;
+  if(k>0)return`<div class="estado bien">🎉 ¡Pasaste tu meta por ${k}! <small>Desde la venta ${c.meta+1}, todo es ganancia: unos ${pesoR(k*c.queda)} libres ese día.</small></div>`;
+  if(k===0)return`<div class="estado bien">✅ ¡Llegaste justo a tu meta! <small>Ya no perdiste. Cada venta extra es ganancia.</small></div>`;
+  return`<div class="estado mal">😬 Te faltaron ${-k} venta${k===-1?"":"s"}. <small>Ese día te faltaron unos ${pesoR(-k*c.queda)} para cubrir tus gastos.</small></div>`;
+}
+function pintarDias(c){
+  c=c||cuentas();if(!c.ok)return;
+  const f=$("fecha").value||hoy();
+  // barra del día elegido
+  const n=registro[f];
+  if(n!=null){
+    const tope=Math.max(n,c.meta)*1.15||1;
+    $("hoyRes").innerHTML=`<div class="hoybar"><div class="pista"><div class="llen" style="width:${n/tope*100}%;background:${n>=c.meta?"var(--verde)":"var(--rojo)"}"></div><div class="linea" style="left:${c.meta/tope*100}%"></div></div><div class="txt"><span>${f===hoy()?"Hoy":bonitaFecha(f)}: ${n} ventas</span><span>Meta: ${c.meta}</span></div></div>`+estadoDia(n,c);
+  }else $("hoyRes").innerHTML="";
+  // 14 días
+  const d0=new Date(),dias=[];
+  for(let i=13;i>=0;i--)dias.push(ymd(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-i)));
+  const max=Math.max(c.meta,...dias.map(d=>registro[d]||0))*1.12;
+  const alto=118;
+  $("graf").innerHTML=dias.map(d=>{const v=registro[d],tiene=v!=null,h=tiene?Math.max(3,v/max*alto):3;
+    return`<button type="button" class="col${d===hoy()?" hoy":""}" data-f="${d}" aria-label="${bonitaFecha(d)}: ${tiene?v+" ventas":"sin anotar"}"><span class="v">${tiene?v:""}</span><span class="b" style="height:${h}px;background:${!tiene?"#2a3430":v>=c.meta?"var(--verde)":"var(--rojo)"}"></span><span class="d">${deYmd(d).getDate()}</span></button>`}).join("")+
+    `<div class="meta-l" style="bottom:${22+c.meta/max*alto}px"><span>meta ${c.meta}</span></div>`;
+  [...$("graf").querySelectorAll(".col")].forEach(b=>b.onclick=()=>editar(b.dataset.f));
+  // resultado del mes (solo días anotados)
+  const mes=hoy().slice(0,7),delMes=Object.keys(registro).filter(d=>d.startsWith(mes));
+  if(delMes.length){
+    const vtas=delMes.reduce((s,d)=>s+registro[d],0),res=vtas*c.queda-c.fijoDia*delMes.length,bien=res>=0;
+    const nomMes=new Date().toLocaleDateString("es-MX",{month:"long"});
+    $("mesRes").innerHTML=`<div class="mesres ${bien?"bien":"mal"}"><div>${bien?"Ganancia":"Pérdida"} estimada de ${nomMes}</div><div class="v">${bien?"":"-"}${pesoR(Math.abs(res))}</div><p>${delMes.length} día${delMes.length>1?"s":""} anotado${delMes.length>1?"s":""} · ${vtas} ventas · cada día abierto cuesta ${pesoR(c.fijoDia)} de gastos.</p></div>`;
+  }else $("mesRes").innerHTML="";
+  // lista para corregir
+  const todos=Object.keys(registro).sort().reverse().slice(0,31);
+  $("lista").innerHTML=todos.length?`<h2 style="font-size:16px;margin:18px 0 4px">Días anotados</h2>`+todos.map(d=>`<div class="dia"><span class="p" style="background:${registro[d]>=c.meta?"var(--verde)":"var(--rojo)"}"></span><span class="f">${esc(bonitaFecha(d))}</span><span class="n">${registro[d]}</span><button type="button" data-e="${d}" aria-label="Corregir">✏️</button><button type="button" data-b="${d}" aria-label="Borrar">🗑️</button></div>`).join(""):"";
+  $("lista").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>editar(b.dataset.e));
+  $("lista").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(confirm(`¿Borrar lo anotado el ${bonitaFecha(b.dataset.b)}?`)){delete registro[b.dataset.b];guardarDias();pintarDias();toast("Día borrado")}});
+}
+function editar(f){
+  $("fecha").value=f;$("ventas").value=registro[f]!=null?registro[f]:"";pintarDias();
+  $("fecha").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("ventas").focus(),400);
+}
+$("anotar").onclick=()=>{
+  const f=$("fecha").value||hoy(),v=$("ventas").value.trim();
+  if(v===""||!(+v>=0)){toast("Pon cuántas ventas hiciste");$("ventas").focus();return}
+  registro[f]=Math.round(+v);guardarDias();$("fecha").value=f;pintarDias();toast("Día guardado");
+};
+$("fecha").addEventListener("change",()=>{const f=$("fecha").value;$("ventas").value=f&&registro[f]!=null?registro[f]:"";pintarDias()});
+
+// ---- guardar / ejemplo ----
+function guardar(){try{localStorage.setItem(GUARDA,JSON.stringify({fijos:leerFijos(),dias:$("dias").value,ticket:$("ticket").value,modo,queda:$("queda").value,pct:$("pct").value,deseo:$("deseo").value,listo}))}catch(e){}}
+function cargar(g){
+  $("fijos").innerHTML="";
+  (g.fijos&&g.fijos.length?g.fijos:["Renta","Sueldos","Luz","Agua","Internet","Otros"].map(n=>({n}))).forEach(d=>$("fijos").appendChild(filaFijo(d)));
+  $("dias").value=g.dias||26;$("ticket").value=g.ticket||"";modo=g.modo==="pct"?"pct":"pesos";$("queda").value=g.queda||"";$("pct").value=g.pct||"";$("deseo").value=g.deseo||"";
+}
+$("ejemplo").onclick=()=>{
+  cargar({fijos:[{n:"Renta",c:15000},{n:"Sueldos",c:20000},{n:"Luz",c:3000},{n:"Agua",c:800},{n:"Internet",c:700},{n:"Otros",c:2500}],dias:30,ticket:100,modo:"pesos",queda:50,deseo:15000});
+  listo=true;calc();pintar(cuentas());toast("Ejemplo listo: baja para verlo");
+};
+
+let g=null;try{g=JSON.parse(localStorage.getItem(GUARDA)||"null")}catch(e){}
+try{registro=JSON.parse(localStorage.getItem(GDIAS)||"{}")||{}}catch(e){registro={}}
+cargar(g||{});
+$("fecha").value=hoy();$("fecha").max=hoy();
+if(registro[hoy()]!=null)$("ventas").value=registro[hoy()];
+listo=!!(g&&g.listo);
+calc();
+if(listo)pintar(cuentas());
+})();
+</script>
+</body>
+</html>

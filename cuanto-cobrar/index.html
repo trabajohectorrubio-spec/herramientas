@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Cuánto debes cobrar?</title>
+<meta name="description" content="Pon lo que te cuestan los materiales, tu tiempo y tus gastos del mes: te digo cuánto te cuesta hacer cada uno, tu precio mínimo para no perder y el precio que te deja ganancia.">
+<style>
+:root{--fondo:#0d1110;--tarj:#161c1a;--borde:#26302c;--txt:#eef3f0;--suave:#9aa8a2;--verde:#1fc95c;--verde2:#123C32;--rojo:#ff5a5a;--amar:#ffc93c;--azul:#5aa9ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.envol{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:10px 0 6px}
+.chip{display:inline-block;background:var(--verde2);color:var(--verde);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;letter-spacing:.3px}
+h1{font-size:28px;line-height:1.15;margin:12px 0 8px}
+h1 b{color:var(--verde)}
+.sub{color:var(--suave);margin:0 0 6px}
+.priv{font-size:13px;color:var(--suave);margin-top:8px}
+.paso{background:var(--tarj);border:1px solid var(--borde);border-radius:18px;padding:18px 16px;margin-top:16px}
+.paso h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#062012;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ayuda{color:var(--suave);font-size:14px;margin:2px 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:12px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);border-color:transparent}
+input[readonly]{color:var(--verde);border-style:dashed}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 17px system-ui,sans-serif;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.btn.prin{background:var(--verde);color:#062012}
+.btn.sec{background:transparent;color:var(--verde);border:1px solid var(--verde)}
+.enlace{background:none;border:0;color:var(--verde);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0}
+.aviso{background:#2a2410;border:1px solid #4a3f14;color:#ffe08a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+/* renglones que se agregan y quitan */
+.item{border-top:1px solid var(--borde);padding:10px 0 4px}
+.item:first-child{border-top:0;padding-top:2px}
+.fila-g{display:grid;grid-template-columns:1fr 120px 40px;gap:8px;align-items:center}
+.pesos{position:relative}
+.pesos span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--suave);pointer-events:none}
+.pesos input{padding-left:24px}
+.quitar{height:44px;background:none;border:1px solid var(--borde);border-radius:12px;color:var(--suave);font-size:16px;cursor:pointer}
+.chk{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--suave);margin:8px 0 0;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--verde);margin:0}
+.paq{background:#0f1513;border:1px dashed var(--borde);border-radius:12px;padding:10px;margin-top:8px}
+.mini-et{display:block;font-size:13px;color:var(--suave);margin-bottom:4px}
+.paq .nota{margin:8px 0 0}
+.agregar{display:block;width:100%;background:none;border:1px dashed var(--verde);color:var(--verde);border-radius:12px;padding:11px;font:700 15px system-ui,sans-serif;cursor:pointer;margin-top:10px}
+.suma{display:flex;justify-content:space-between;margin-top:12px;font-weight:700}
+.suma b{color:var(--verde)}
+.nota{color:var(--suave);font-size:13px;margin-top:6px}
+.rango-et{display:flex;justify-content:space-between;align-items:baseline}
+.rango-et output{color:var(--verde);font-size:20px;font-weight:800}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--verde);height:30px}
+/* resultado */
+#resultado{display:none}
+.costo{text-align:center}
+.costo .et{font-weight:700;color:var(--suave)}
+.costo .grande{font-size:clamp(40px,12vw,58px);font-weight:900;line-height:1.05;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.barra{display:flex;height:34px;border-radius:10px;overflow:hidden;margin-top:14px;background:#0f1513}
+.barra div{height:100%;min-width:2px;transition:width .4s}
+.ley{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px;font-size:14px;text-align:left}
+.ley span{display:flex;align-items:center;gap:6px;color:var(--suave)}
+.ley i{flex:none;width:12px;height:12px;border-radius:3px}
+.ley b{color:var(--txt);margin-left:auto}
+.precios{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.pbox{border-radius:18px;padding:16px 10px;text-align:center;border:1px solid var(--borde);background:var(--tarj)}
+.pbox .et{font-size:14px;font-weight:700;color:var(--suave)}
+.pbox .v{font-size:clamp(30px,9vw,42px);font-weight:900;line-height:1.1;margin:4px 0;font-variant-numeric:tabular-nums}
+.pbox .s{font-size:12px;color:var(--suave)}
+.pbox.sug{background:linear-gradient(180deg,#123C32,#0c241e);border-color:var(--verde)}
+.pbox.sug .v{color:var(--verde)}
+.pbox.sug .et{color:#a8f0c2}
+.comp{border-radius:16px;padding:14px;margin-top:12px;font-size:16px}
+.comp b{font-size:18px}
+.comp.mal{background:#2a1212;border:1px solid #6a2029;color:#ffc2c2}
+.comp.mal b{color:var(--rojo)}
+.comp.bien{background:#10261b;border:1px solid #1b5a34;color:#c4f5d5}
+.comp.bien b{color:var(--verde)}
+.comp.medio{background:#2a2410;border:1px solid #4a3f14;color:#ffe08a}
+.comp p{margin:4px 0 0;font-size:14px;opacity:.9}
+.mes{display:flex;gap:12px;align-items:center;background:var(--tarj);border:1px solid var(--borde);border-radius:16px;padding:14px;margin-top:12px}
+.mes .ico{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--verde2)}
+.mes b{color:var(--verde);font-size:20px}
+.mes p{margin:2px 0 0;color:var(--suave);font-size:14px}
+.consejos li{margin:8px 0;color:var(--suave);font-size:14px}
+.consejos b{color:var(--txt)}
+footer{text-align:center;color:var(--suave);font-size:13px;margin-top:28px}
+footer b{color:var(--txt)}
+.toast{white-space:nowrap;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--verde);color:#062012;font-weight:700;padding:11px 18px;border-radius:99px;transition:transform .3s;z-index:20}
+.toast.si{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="envol">
+<header>
+  <span class="chip">GRATIS · SIN INSTALAR NADA</span>
+  <h1>¿Cuánto <b>debes cobrar</b>?</h1>
+  <p class="sub">Pasteles, comida, uñas, cortes, servicios o productos: pon lo que te cuesta hacerlo y te digo tu precio mínimo para no perder y el precio que sí te deja ganancia.</p>
+  <p class="priv">🔒 Todo se calcula aquí mismo en tu celular. Nada se sube a internet.</p>
+  <button class="enlace" id="ejemplo" type="button">Ver un ejemplo con un pastel</button>
+</header>
+
+<section class="paso">
+  <h2><span class="num">1</span> ¿Qué vendes?</h2>
+  <p class="ayuda">Piensa en <b>uno solo</b>: un pastel, un plato, un corte, un servicio de uñas…</p>
+  <label for="que">Lo que vendes</label>
+  <input id="que" placeholder="Ej. Pastel de 1 kg">
+</section>
+
+<section class="paso">
+  <h2><span class="num">2</span> Materiales o ingredientes</h2>
+  <p class="ayuda">Lo que gastas para hacer <b>uno</b>. Si lo compras por paquete (una caja de huevos, un bote de gel), marca “Lo compro por paquete” y yo saco la cuenta.</p>
+  <div id="materiales"></div>
+  <button class="agregar" id="masMat" type="button">➕ Agregar otro material</button>
+  <div class="suma"><span>Materiales por cada uno</span><b id="sumaMat">$0</b></div>
+</section>
+
+<section class="paso">
+  <h2><span class="num">3</span> Tu trabajo</h2>
+  <p class="ayuda">Tu tiempo también cuesta. Si no lo cobras, trabajas gratis.</p>
+  <div class="fila">
+    <div><label for="min">Minutos para hacer uno</label><input id="min" type="number" inputmode="numeric" min="0" placeholder="Ej. 60"></div>
+    <div><label for="hora">Quieres ganar por hora</label><div class="pesos"><span>$</span><input id="hora" type="number" inputmode="decimal" min="0" placeholder="Ej. 60"></div></div>
+  </div>
+  <div class="suma"><span>Tu trabajo por cada uno</span><b id="sumaTrab">$0</b></div>
+</section>
+
+<section class="paso">
+  <h2><span class="num">4</span> Gastos fijos del mes</h2>
+  <p class="ayuda">Lo que pagas cada mes aunque no vendas nada. Se reparte entre todo lo que vendes.</p>
+  <div id="fijos"></div>
+  <button class="agregar" id="masFijo" type="button">➕ Agregar otro gasto</button>
+  <label for="unidades">¿Cuántos vendes al mes, más o menos?</label>
+  <input id="unidades" type="number" inputmode="numeric" min="0" placeholder="Ej. 60">
+  <div class="suma"><span>Gastos fijos por cada uno</span><b id="sumaFijo">$0</b></div>
+  <p class="nota" id="notaFijo"></p>
+</section>
+
+<section class="paso">
+  <h2><span class="num">5</span> Tu ganancia y tus precios</h2>
+  <div class="rango-et"><label for="margen" style="margin:0">Ganancia extra para tu negocio</label><output id="oMargen">30%</output></div>
+  <input id="margen" type="range" min="0" max="100" step="5" value="30">
+  <p class="nota">Se suma encima de materiales y gastos. Tu sueldo ya va aparte en “Tu trabajo”. Esta ganancia es para crecer, ahorrar o por si algo sale mal.</p>
+  <div class="fila">
+    <div><label for="actual">Lo que cobras hoy <span style="color:var(--suave);font-weight:400">(opcional)</span></label><div class="pesos"><span>$</span><input id="actual" type="number" inputmode="decimal" min="0"></div></div>
+    <div><label for="compe">Lo que cobra tu competencia <span style="color:var(--suave);font-weight:400">(opcional)</span></label><div class="pesos"><span>$</span><input id="compe" type="number" inputmode="decimal" min="0"></div></div>
+  </div>
+  <button class="btn prin" id="calcular" type="button">Calcular mi precio 💰</button>
+  <div id="falta"></div>
+</section>
+
+<section id="resultado" aria-live="polite">
+  <section class="paso costo">
+    <div class="et" id="queCuesta">Te cuesta hacer cada uno</div>
+    <div class="grande" id="costo">$0</div>
+    <div class="nota" id="queNom" style="margin:0"></div>
+    <div class="barra" id="barra"></div>
+    <div class="ley" id="ley"></div>
+  </section>
+
+  <div class="precios">
+    <div class="pbox"><div class="et">Precio mínimo</div><div class="v" id="pMin">$0</div><div class="s">sin perder (ni ganar)</div></div>
+    <div class="pbox sug"><div class="et">Precio sugerido</div><div class="v" id="pSug">$0</div><div class="s" id="sSug">con tu ganancia</div></div>
+  </div>
+  <div id="comparar"></div>
+  <div class="mes"><div class="ico">📅</div><div><div>Al mes, con el precio sugerido ganas</div><b id="mesGan">$0</b><p id="mesDet"></p></div></div>
+
+  <section class="paso consejos">
+    <h2>💡 Para que te paguen más sin perder clientes</h2>
+    <ul>
+      <li><b>Mejora la foto, el nombre y la presentación.</b> “Pastel de chocolate” se vende barato; “Pastel triple chocolate con fresas” en una caja bonita se vende mejor.</li>
+      <li><b>Ten una versión más grande o especial</b> (premium) a un precio más alto. Muchos clientes escogen la de en medio o la mejor.</li>
+      <li><b>No compitas solo por precio.</b> Siempre habrá alguien más barato. Compite por calidad, rapidez, trato y confianza.</li>
+      <li><b>Sube poco a poco</b> si te da miedo: un aumento pequeño casi nadie lo nota, y avísales a tus clientes de siempre.</li>
+      <li><b>Revisa tus costos cada mes.</b> Si suben los ingredientes o la renta, tu precio también tiene que subir.</li>
+      <li>Tus datos se quedan guardados en este celular para la próxima vez.</li>
+    </ul>
+  </section>
+  <button class="btn sec" id="copiar" type="button">📋 Copiar mi resultado</button>
+  <button class="btn sec" id="borrar" type="button" style="border-color:var(--borde);color:var(--suave)">Empezar de nuevo</button>
+</section>
+
+<footer>Herramienta gratis de <b>@ia.con.hector</b> · Automatiza tu negocio con IA</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const GUARDA="cobrar_v1";
+const COL={mat:"#ffc93c",trab:"#5aa9ff",fijo:"#ff8a5c",gan:"#1fc95c"};
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)&&n>0?n:0};
+const peso=n=>{const r=Math.round(n*100)/100;return "$"+r.toLocaleString("es-MX",{minimumFractionDigits:r%1?2:0,maximumFractionDigits:2})};
+const pesoR=n=>"$"+Math.round(n).toLocaleString("es-MX");
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let mostrado=false;
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("si");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("si"),1900)}
+
+// precio “bonito”: el más chico que termine en 0, 5 o 9 y no baje del calculado
+function bonito(x){
+  if(x<=0)return 0;
+  if(x<20)return Math.ceil(x);
+  const b=Math.floor(x/10)*10;
+  return [b,b+5,b+9,b+10].find(c=>c>=x-1e-9);
+}
+
+// ---- renglones ----
+function filaMat(d){
+  d=d||{};
+  const f=document.createElement("div");f.className="item";
+  f.innerHTML=`<div class="fila-g"><input class="n" placeholder="Ej. Harina" aria-label="Material"><div class="pesos"><span>$</span><input class="c" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="Costo para uno"></div><button class="quitar" type="button" aria-label="Quitar">✕</button></div>
+  <label class="chk"><input type="checkbox" class="p"> Lo compro por paquete</label>
+  <div class="paq" hidden><div class="fila"><div><span class="mini-et">Precio del paquete</span><div class="pesos"><span>$</span><input class="pp" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. 90"></div></div><div><span class="mini-et">¿Para cuántos te alcanza?</span><input class="pu" type="number" inputmode="numeric" min="0" step="any" placeholder="Ej. 6"></div></div><p class="nota calc"></p></div>`;
+  const q=s=>f.querySelector(s);
+  q(".n").value=d.n||"";q(".c").value=d.c||"";q(".p").checked=!!d.p;q(".pp").value=d.pp||"";q(".pu").value=d.pu||"";
+  q(".p").onchange=()=>{actPaq(f);calc()};
+  q(".quitar").onclick=()=>{f.remove();if(!$("materiales").children.length)$("materiales").appendChild(filaMat());calc()};
+  f.addEventListener("input",()=>{actPaq(f);calc()});
+  actPaq(f);
+  return f;
+}
+function actPaq(f){
+  const q=s=>f.querySelector(s),p=q(".p").checked;
+  q(".paq").hidden=!p;q(".c").readOnly=p;
+  if(p){
+    const pp=num(q(".pp").value),pu=num(q(".pu").value);
+    if(pp&&pu){const u=pp/pu;q(".c").value=Math.round(u*100)/100;q(".calc").textContent=`${peso(pp)} ÷ ${pu} = ${peso(u)} por cada uno`}
+    else{q(".c").value="";q(".calc").textContent="Pon cuánto cuesta el paquete y para cuántos te alcanza."}
+  }
+}
+function filaFijo(d){
+  d=d||{};
+  const f=document.createElement("div");f.className="item";
+  f.innerHTML=`<div class="fila-g"><input class="n" placeholder="Ej. Renta" aria-label="Gasto"><div class="pesos"><span>$</span><input class="c" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="Cuánto al mes"></div><button class="quitar" type="button" aria-label="Quitar">✕</button></div>`;
+  f.querySelector(".n").value=d.n||"";f.querySelector(".c").value=d.c||"";
+  f.querySelector(".quitar").onclick=()=>{f.remove();calc()};
+  f.addEventListener("input",calc);
+  return f;
+}
+const leerMat=()=>[...$("materiales").children].map(f=>{const q=s=>f.querySelector(s);return{n:q(".n").value,c:q(".c").value,p:q(".p").checked,pp:q(".pp").value,pu:q(".pu").value}});
+const leerFijos=()=>[...$("fijos").children].map(f=>({n:f.querySelector(".n").value,c:f.querySelector(".c").value}));
+$("masMat").onclick=()=>{const f=filaMat();$("materiales").appendChild(f);f.querySelector(".n").focus()};
+$("masFijo").onclick=()=>{const f=filaFijo();$("fijos").appendChild(f);f.querySelector(".n").focus()};
+
+// ---- cálculo ----
+function cuentas(){
+  const mat=leerMat().reduce((s,m)=>s+num(m.c),0);
+  const trab=num($("min").value)/60*num($("hora").value);
+  const fijosMes=leerFijos().reduce((s,m)=>s+num(m.c),0);
+  const uds=num($("unidades").value);
+  const fijo=uds?fijosMes/uds:0;
+  const costo=mat+trab+fijo;
+  const m=+$("margen").value/100;
+  const gan=(mat+fijo)*m;
+  const sugBruto=costo+gan,sug=bonito(sugBruto);
+  return{mat,trab,fijosMes,uds,fijo,costo,m,gan,sug,actual:num($("actual").value),compe:num($("compe").value)};
+}
+function calc(){
+  const c=cuentas();
+  $("oMargen").textContent=Math.round(c.m*100)+"%";
+  $("sumaMat").textContent=peso(c.mat);
+  $("sumaTrab").textContent=peso(c.trab);
+  $("sumaFijo").textContent=peso(c.fijo);
+  $("notaFijo").textContent=c.fijosMes&&!c.uds?"Pon cuántos vendes al mes para repartir tus gastos fijos.":c.fijosMes?`${pesoR(c.fijosMes)} al mes ÷ ${c.uds} = ${peso(c.fijo)} por cada uno`:"";
+  guardar();
+  if(mostrado)pintar(c);
+}
+function pintar(c){
+  const que=$("que").value.trim();
+  $("queCuesta").textContent="Te cuesta hacer cada uno";
+  $("queNom").textContent=que;
+  $("costo").textContent=peso(c.costo);
+  const partes=[["Materiales",c.mat,COL.mat],["Tu trabajo",c.trab,COL.trab],["Gastos fijos",c.fijo,COL.fijo],["Ganancia",c.sug-c.costo,COL.gan]];
+  const tot=partes.reduce((s,p)=>s+p[1],0)||1;
+  $("barra").innerHTML=partes.filter(p=>p[1]>0).map(p=>`<div style="width:${p[1]/tot*100}%;background:${p[2]}" title="${p[0]}"></div>`).join("");
+  $("ley").innerHTML=partes.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]}<b>${peso(p[1])}</b></span>`).join("");
+  $("pMin").textContent=pesoR(Math.ceil(c.costo-1e-6));
+  $("pSug").textContent=pesoR(c.sug);
+  $("sSug").textContent=`con ${Math.round(c.m*100)}% de ganancia`;
+  // comparar con lo que cobra hoy
+  let h="";
+  if(c.actual){
+    const dif=c.actual-c.costo,mes=c.uds?Math.abs(dif)*c.uds:0;
+    if(dif<-0.005)h+=`<div class="comp mal">⚠️ Con <b>${peso(c.actual)}</b> pierdes <b>${peso(-dif)}</b> en cada uno${mes?`, <b>${pesoR(mes)}</b> al mes`:""}.<p>Cada vez que vendes, pones dinero de tu bolsa. Sube al menos a ${pesoR(Math.ceil(c.costo-1e-6))}.</p></div>`;
+    else if(c.actual<c.sug)h+=`<div class="comp ${dif<0.005?"medio":"bien"}">${dif<0.005?"😐 Con <b>"+peso(c.actual)+"</b> no pierdes, pero tampoco ganas.":`✅ Con <b>${peso(c.actual)}</b> ganas <b>${peso(dif)}</b> en cada uno${mes?` (${pesoR(mes)} al mes)`:""}, además de tu sueldo.`}<p>Para llegar a tu ganancia ideal te faltan ${peso(c.sug-c.actual)} por cada uno.</p></div>`;
+    else h+=`<div class="comp bien">✅ Con <b>${peso(c.actual)}</b> ganas <b>${peso(dif)}</b> en cada uno${mes?` (${pesoR(mes)} al mes)`:""}, además de tu sueldo. ¡Vas bien!</div>`;
+  }
+  if(c.compe){
+    const d=c.compe-c.sug;
+    h+=`<div class="comp medio">👀 Tu competencia cobra <b>${peso(c.compe)}</b>. ${c.compe<c.costo?"Eso es menos de lo que a ti te cuesta: no los sigas, compite por calidad y trato.":Math.abs(d)<0.5?"Quedas igual que ellos.":d>0?`Tu precio sugerido queda ${peso(d)} abajo de ellos.`:`Tu precio sugerido queda ${peso(-d)} arriba: hazlo ver mejor (foto, presentación, trato) para que valga la diferencia.`}</div>`;
+  }
+  $("comparar").innerHTML=h;
+  const ganUd=c.sug-c.costo;
+  $("mesGan").textContent=c.uds?pesoR(ganUd*c.uds):peso(ganUd)+" por cada uno";
+  $("mesDet").textContent=c.uds?`${peso(ganUd)} de ganancia × ${c.uds} al mes${c.trab?`, además de ${pesoR(c.trab*c.uds)} de tu sueldo`:""}.`:"Pon cuántos vendes al mes (paso 4) para verlo por mes.";
+}
+function mostrar(){
+  const c=cuentas(),e=$("falta");e.innerHTML="";
+  if(c.costo<=0){e.innerHTML='<div class="aviso">Pon al menos lo que te cuestan los materiales o tu tiempo para hacer uno.</div>';return false}
+  mostrado=true;pintar(c);$("resultado").style.display="block";return true;
+}
+$("calcular").onclick=()=>{if(mostrar())$("resultado").scrollIntoView({behavior:"smooth"})};
+["que","min","hora","unidades","margen","actual","compe"].forEach(id=>$(id).addEventListener("input",calc));
+
+// ---- guardar ----
+function guardar(){try{localStorage.setItem(GUARDA,JSON.stringify({que:$("que").value,mat:leerMat(),min:$("min").value,hora:$("hora").value,fijos:leerFijos(),uds:$("unidades").value,m:$("margen").value,actual:$("actual").value,compe:$("compe").value,v:mostrado}))}catch(e){}}
+function cargar(g){
+  $("que").value=g.que||"";$("min").value=g.min||"";$("hora").value=g.hora||"";$("unidades").value=g.uds||"";
+  $("margen").value=g.m!=null?g.m:30;$("actual").value=g.actual||"";$("compe").value=g.compe||"";
+  $("materiales").innerHTML="";(g.mat&&g.mat.length?g.mat:[{}]).forEach(d=>$("materiales").appendChild(filaMat(d)));
+  $("fijos").innerHTML="";(g.fijos&&g.fijos.length?g.fijos:[{n:"Renta"},{n:"Luz"},{n:"Gas"},{n:"Internet"}]).forEach(d=>$("fijos").appendChild(filaFijo(d)));
+}
+$("ejemplo").onclick=()=>{
+  cargar({que:"Pastel de 1 kg",
+    mat:[{n:"Harina, azúcar, mantequilla y leche",c:70},{n:"Huevos",p:true,pp:90,pu:6},{n:"Crema, fruta y relleno",c:45},{n:"Caja y base",p:true,pp:200,pu:10}],
+    min:120,hora:60,fijos:[{n:"Renta",c:2000},{n:"Luz",c:300},{n:"Gas",c:400},{n:"Internet",c:300}],uds:60,m:30,actual:300,compe:350});
+  calc();mostrar();toast("Ejemplo listo: baja para ver");
+};
+$("borrar").onclick=()=>{if(!confirm("¿Borrar todos tus datos y empezar de nuevo?"))return;mostrado=false;$("resultado").style.display="none";cargar({});try{localStorage.removeItem(GUARDA)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})};
+$("copiar").onclick=()=>{
+  const c=cuentas(),que=$("que").value.trim()||"cada uno";
+  const t=`Hice la cuenta de ${que}: me cuesta ${peso(c.costo)} hacerlo. Precio mínimo ${pesoR(Math.ceil(c.costo-1e-6))}, precio sugerido ${pesoR(c.sug)}. Calcula el tuyo gratis: ${location.href}`;
+  const ok=()=>toast("Copiado, pégalo donde quieras");
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>prompt("Copia esto:",t));else prompt("Copia esto:",t);
+};
+
+let g=null;try{g=JSON.parse(localStorage.getItem(GUARDA)||"null")}catch(e){}
+cargar(g||{});
+calc();
+if(g&&g.v)mostrar();
+})();
+</script>
+</body>
+</html>
