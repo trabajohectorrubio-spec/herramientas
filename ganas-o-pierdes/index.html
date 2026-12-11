@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Estás ganando o perdiendo con tu producto?</title>
+<meta name="description" content="Para negocios de comida: pon lo que pagas de ingredientes, tus gastos del mes y cuánto vendes. Te digo cuánto te cuesta de verdad cada taco, torta o hamburguesa, si ganas o pierdes y a cuánto venderlo.">
+<style>
+:root{--fondo:#0d1110;--tarj:#161c1a;--borde:#26302c;--txt:#eef3f0;--suave:#9aa8a2;--verde:#1fc95c;--verde2:#123C32;--rojo:#ff5a5a;--amar:#ffc93c;--azul:#5aa9ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.envol{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:10px 0 6px}
+.chip{display:inline-block;background:var(--verde2);color:var(--verde);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;letter-spacing:.3px}
+h1{font-size:28px;line-height:1.15;margin:12px 0 8px}
+h1 b{color:var(--verde)}
+.sub{color:var(--suave);margin:0 0 6px}
+.priv{font-size:13px;color:var(--suave);margin-top:8px}
+.paso{background:var(--tarj);border:1px solid var(--borde);border-radius:18px;padding:18px 16px;margin-top:16px}
+.paso h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#062012;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ayuda{color:var(--suave);font-size:14px;margin:2px 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:12px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);border-color:transparent}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 17px system-ui,sans-serif;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.btn.prin{background:var(--verde);color:#062012}
+.btn.sec{background:transparent;color:var(--verde);border:1px solid var(--verde)}
+.enlace{background:none;border:0;color:var(--verde);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0}
+.aviso{background:#2a2410;border:1px solid #4a3f14;color:#ffe08a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+/* botones de opción */
+.opciones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opciones.cuatro{grid-template-columns:repeat(4,1fr)}
+.opc{background:#0f1513;border:1px solid var(--borde);color:var(--txt);border-radius:12px;padding:12px 6px;font:700 15px system-ui,sans-serif;cursor:pointer}
+.opc.si{background:var(--verde2);border-color:var(--verde);color:var(--verde)}
+/* renglones que se agregan y quitan */
+.item{border-top:1px solid var(--borde);padding:10px 0 4px}
+.item:first-child{border-top:0;padding-top:2px}
+.fila-g{display:grid;grid-template-columns:1fr 120px 40px;gap:8px;align-items:center}
+.fila-i{display:grid;grid-template-columns:1fr 1fr 40px;gap:8px;align-items:end;margin-top:8px}
+.pesos{position:relative}
+.pesos span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--suave);pointer-events:none}
+.pesos input{padding-left:24px}
+.quitar{height:44px;background:none;border:1px solid var(--borde);border-radius:12px;color:var(--suave);font-size:16px;cursor:pointer}
+.mini-et{display:block;font-size:13px;color:var(--suave);margin-bottom:4px}
+.agregar{display:block;width:100%;background:none;border:1px dashed var(--verde);color:var(--verde);border-radius:12px;padding:11px;font:700 15px system-ui,sans-serif;cursor:pointer;margin-top:10px}
+.suma{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-weight:700}
+.suma b{color:var(--verde);white-space:nowrap}
+.nota{color:var(--suave);font-size:13px;margin-top:6px}
+.nota.pz{margin:6px 0 0}
+.nota.pz b{color:var(--txt)}
+/* resultado */
+.costo{text-align:center}
+.costo .et{font-weight:700;color:var(--suave)}
+.costo .grande{font-size:clamp(40px,12vw,58px);font-weight:900;line-height:1.05;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.barra{display:flex;height:34px;border-radius:10px;overflow:hidden;margin-top:14px;background:#0f1513}
+.barra div{height:100%;min-width:2px;transition:width .4s}
+.ley{display:grid;grid-template-columns:1fr;gap:6px 12px;margin-top:10px;font-size:14px;text-align:left}
+.ley span{display:flex;align-items:center;gap:6px;color:var(--suave)}
+.ley i{flex:none;width:12px;height:12px;border-radius:3px}
+.ley b{color:var(--txt);margin-left:auto}
+.semaforo{border-radius:18px;padding:18px 14px;margin-top:16px;text-align:center}
+.semaforo .et{font-size:15px;font-weight:700}
+.semaforo .v{font-size:clamp(40px,12vw,58px);font-weight:900;line-height:1.05;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.semaforo p{margin:4px 0 0;font-size:14px;opacity:.9}
+.semaforo.bien{background:#10261b;border:1px solid #1b5a34;color:#c4f5d5}
+.semaforo.bien .v{color:var(--verde)}
+.semaforo.mal{background:#2a1212;border:1px solid #6a2029;color:#ffc2c2}
+.semaforo.mal .v{color:var(--rojo)}
+.semaforo.medio{background:#2a2410;border:1px solid #4a3f14;color:#ffe08a}
+.semaforo.medio .v{color:var(--amar)}
+.precios{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pbox{border-radius:18px;padding:16px 10px;text-align:center;border:1px solid var(--borde);background:var(--tarj)}
+.pbox .et{font-size:14px;font-weight:700;color:var(--suave)}
+.pbox .v{font-size:clamp(28px,8.5vw,40px);font-weight:900;line-height:1.1;margin:4px 0;font-variant-numeric:tabular-nums}
+.pbox .s{font-size:12px;color:var(--suave)}
+.pbox.bien .v{color:var(--verde)}
+.pbox.mal .v{color:var(--rojo)}
+.pbox.sug{background:linear-gradient(180deg,#123C32,#0c241e);border-color:var(--verde)}
+.pbox.sug .v{color:var(--verde)}
+.pbox.sug .et{color:#a8f0c2}
+.comp{border-radius:16px;padding:14px;margin-top:12px;font-size:16px}
+.comp b{font-size:18px}
+.comp.mal{background:#2a1212;border:1px solid #6a2029;color:#ffc2c2}
+.comp.mal b{color:var(--rojo)}
+.comp.bien{background:#10261b;border:1px solid #1b5a34;color:#c4f5d5}
+.comp.bien b{color:var(--verde)}
+.comp.medio{background:#2a2410;border:1px solid #4a3f14;color:#ffe08a}
+.comp p{margin:4px 0 0;font-size:14px;opacity:.9}
+.mes{display:flex;gap:12px;align-items:center;background:var(--tarj);border:1px solid var(--borde);border-radius:16px;padding:14px;margin-top:12px}
+.mes .ico{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--verde2)}
+.mes b{color:var(--verde);font-size:20px}
+.mes b.rojo{color:var(--rojo)}
+.mes p{margin:2px 0 0;color:var(--suave);font-size:14px}
+.consejos li{margin:8px 0;color:var(--suave);font-size:14px}
+.consejos b{color:var(--txt)}
+footer{text-align:center;color:var(--suave);font-size:13px;margin-top:28px}
+footer b{color:var(--txt)}
+.toast{visibility:hidden;white-space:nowrap;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--verde);color:#062012;font-weight:700;padding:11px 18px;border-radius:99px;transition:transform .3s;z-index:20}
+.toast.si{visibility:visible;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="envol">
+<header>
+  <span class="chip">GRATIS · SIN INSTALAR NADA</span>
+  <h1>¿Estás <b>ganando o perdiendo</b> con tu producto?</h1>
+  <p class="sub">Tacos, tortas, hamburguesas o lo que vendas: pon lo que pagas de ingredientes, tus gastos del mes y cuánto vendes. Te digo cuánto te cuesta <b>de verdad</b> cada uno y si te está dejando dinero.</p>
+  <p class="priv">🔒 Todo se calcula aquí mismo en tu celular. Nada se sube a internet.</p>
+  <button class="enlace" id="ejemplo" type="button">Ver el ejemplo de una taquería</button>
+</header>
+
+<section class="paso">
+  <h2><span class="num">1</span> ¿Qué vendes?</h2>
+  <p class="ayuda">Escoge tu producto principal. Si vendes de todo, empieza por el que más sale.</p>
+  <div class="opciones" id="productos">
+    <button class="opc" type="button" data-p="tacos">🌮 Tacos</button>
+    <button class="opc" type="button" data-p="tortas">🥖 Tortas</button>
+    <button class="opc" type="button" data-p="hamburguesas">🍔 Hamburguesas</button>
+    <button class="opc" type="button" data-p="otro">🍽️ Otro</button>
+  </div>
+  <div id="cajaOtro" hidden>
+    <label for="otroNom">¿Cómo se llama? <span style="color:var(--suave);font-weight:400">(uno solo)</span></label>
+    <input id="otroNom" placeholder="Ej. Quesadilla">
+  </div>
+</section>
+
+<section class="paso">
+  <h2><span class="num">2</span> Ingredientes por pieza</h2>
+  <p class="ayuda">Pon lo que compras, cuánto pagas y <b>para <span class="cu">cuántos</span> <span class="pl">tacos</span> te alcanza</b>. Yo saco cuánto te cuesta en cada uno.</p>
+  <div id="ingredientes"></div>
+  <button class="agregar" id="masIng" type="button">➕ Agregar otro ingrediente</button>
+  <div class="suma"><span>Ingredientes en cada <span class="sg">taco</span></span><b id="sumaIng">$0.00</b></div>
+</section>
+
+<section class="paso">
+  <h2><span class="num">3</span> Gastos fijos del mes</h2>
+  <p class="ayuda">Lo que pagas cada mes aunque vendas poco: renta, sueldos de tus ayudantes, luz, gas… Se reparte entre todo lo que vendes.</p>
+  <div id="fijos"></div>
+  <button class="agregar" id="masFijo" type="button">➕ Agregar otro gasto</button>
+  <div class="suma"><span>Gastos fijos al mes</span><b id="sumaFijo">$0</b></div>
+</section>
+
+<section class="paso">
+  <h2><span class="num">4</span> Ventas y precio</h2>
+  <div class="fila" style="align-items:end">
+    <div><label for="dia">¿<span class="cu">Cuántos</span> vendes al día?</label><input id="dia" type="number" inputmode="numeric" min="0" step="any" placeholder="Ej. 100"></div>
+    <div><label for="dias">¿Cuántos días abres al mes?</label><input id="dias" type="number" inputmode="numeric" min="0" max="31" step="any" placeholder="Ej. 30"></div>
+  </div>
+  <label for="precio">¿A cuánto vendes cada <span class="sg">taco</span>?</label>
+  <div class="pesos"><span>$</span><input id="precio" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. 15"></div>
+  <p class="nota" id="notaMes"></p>
+</section>
+
+<section id="resultado" aria-live="polite">
+  <section class="paso costo">
+    <div class="et">Te cuesta de verdad cada <span class="sg">taco</span></div>
+    <div class="grande" id="costo">$0.00</div>
+    <div class="nota" style="margin:0">ingredientes + tu parte de renta, sueldos y gastos</div>
+    <div class="barra" id="barra"></div>
+    <div class="ley" id="ley"></div>
+  </section>
+
+  <div class="semaforo bien" id="semaforo">
+    <div class="et" id="semEt">Lo que de verdad te deja cada taco</div>
+    <div class="v" id="semV">$0.00</div>
+    <p id="semP"></p>
+  </div>
+
+  <div class="mes"><div class="ico" id="mesIco">📅</div><div><div id="mesEt">Lo que te queda al mes</div><b id="mesGan">$0</b><p id="mesDet"></p></div></div>
+  <div class="mes"><div class="ico">🎯</div><div><div>Para no perder tienes que vender al día</div><b id="equil">0</b><p id="equilDet"></p></div></div>
+
+  <section class="paso">
+    <h2>💰 ¿A cuánto deberías venderlo?</h2>
+    <p class="ayuda">Escoge cuánto quieres ganar encima de lo que te cuesta cada <span class="sg">taco</span>.</p>
+    <div class="opciones cuatro" id="ganancias">
+      <button class="opc" type="button" data-g="20">20%</button>
+      <button class="opc" type="button" data-g="30">30%</button>
+      <button class="opc" type="button" data-g="40">40%</button>
+      <button class="opc" type="button" data-g="50">50%</button>
+    </div>
+    <div class="precios">
+      <div class="pbox" id="boxHoy"><div class="et">Tu precio hoy</div><div class="v" id="pHoy">$0</div><div class="s" id="sHoy">te deja $0 al mes</div></div>
+      <div class="pbox sug"><div class="et">Precio sugerido</div><div class="v" id="pSug">$0</div><div class="s" id="sSug">te dejaría $0 al mes</div></div>
+    </div>
+    <p class="nota" id="notaSug"></p>
+  </section>
+
+  <section class="paso consejos">
+    <h2>💡 Para ganar más sin espantar clientes</h2>
+    <ul>
+      <li><b>Sube poco a poco.</b> Un peso o dos casi nadie lo nota, y en un mes son miles de pesos.</li>
+      <li><b>Arma combos</b> (3 tacos + refresco, torta + agua): el cliente gasta más y tú repartes mejor tus gastos.</li>
+      <li><b>Vigila el desperdicio.</b> Lo que tiras también lo pagaste: si te sobra carne, tu costo real sube.</li>
+      <li><b>Revisa tus precios cada vez que suba la carne, el gas o la renta.</b> Si tus costos suben y tu precio no, pierdes sin darte cuenta.</li>
+      <li>Tus datos se quedan guardados en este celular para la próxima vez.</li>
+    </ul>
+  </section>
+  <a class="btn prin" id="whats" href="#" target="_blank" rel="noopener">💬 Mandar mi resultado por WhatsApp</a>
+  <button class="btn sec" id="copiar" type="button">📋 Copiar mi resultado</button>
+  <button class="btn sec" id="borrar" type="button" style="border-color:var(--borde);color:var(--suave)">Empezar de nuevo</button>
+</section>
+
+<footer>Herramienta gratis de <b>@ia.con.hector</b> · Automatiza tu negocio con IA</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const GUARDA="ganas_v1";
+const COL={ing:"#ffc93c",fijo:"#ff8a5c",gan:"#1fc95c",per:"#ff5a5a"};
+const PROD={tacos:["taco","tacos"],tortas:["torta","tortas"],hamburguesas:["hamburguesa","hamburguesas"]};
+const num=v=>{const n=parseFloat(String(v==null?"":v).replace(",","."));return isFinite(n)&&n>0?n:0};
+const fmt=(n,d)=>(isFinite(n)?n:0).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
+// unitario: siempre 2 decimales; mensual: sin decimales
+const peso=n=>{const r=Math.round((isFinite(n)?n:0)*100)/100;return (r<0?"-$":"$")+fmt(Math.abs(r),2)};
+const pesoR=n=>{const r=Math.round(isFinite(n)?n:0);return (r<0?"-$":"$")+fmt(Math.abs(r),0)};
+const pp=n=>n%1?peso(n):pesoR(n);
+const ent=n=>fmt(Math.round(n),0);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let prod="tacos",gan=30;
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("si");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("si"),1900)}
+
+// nombre del producto en singular y plural
+function nombres(){
+  if(PROD[prod])return PROD[prod];
+  let s=$("otroNom").value.trim().toLowerCase();
+  if(!s)return["pieza","piezas"];
+  if(s.length>30)s=s.slice(0,30);
+  if(/s$/.test(s))return[s,s];
+  return[s,/[aeiouáéó]$/.test(s)?s+"s":s+"es"];
+}
+const fem=()=>/a$/.test(nombres()[0]);
+const cu=()=>fem()?"cuántas":"cuántos";
+const nn=n=>{const[a,b]=nombres();return Math.round(n)===1?a:b};
+
+// ---- renglones ----
+function filaIng(d){
+  d=d||{};
+  const f=document.createElement("div");f.className="item";
+  f.innerHTML=`<span class="mini-et">Lo que compras</span><input class="n" placeholder="Ej. Carne" aria-label="Lo que compras">
+  <div class="fila-i"><div><span class="mini-et">Cuánto pagas</span><div class="pesos"><span>$</span><input class="c" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. 1000" aria-label="Cuánto pagas"></div></div><div><span class="mini-et">Para cuántas piezas alcanza</span><input class="u" type="number" inputmode="numeric" min="0" step="any" placeholder="Ej. 250" aria-label="Para cuántas piezas alcanza"></div><button class="quitar" type="button" aria-label="Quitar">✕</button></div>
+  <p class="nota pz"></p>`;
+  const q=s=>f.querySelector(s);
+  q(".n").value=d.n||"";q(".c").value=d.c||"";q(".u").value=d.u||"";
+  q(".quitar").onclick=()=>{f.remove();if(!$("ingredientes").children.length)$("ingredientes").appendChild(filaIng());calc()};
+  f.addEventListener("input",calc);
+  return f;
+}
+function filaFijo(d){
+  d=d||{};
+  const f=document.createElement("div");f.className="item";
+  f.innerHTML=`<div class="fila-g"><input class="n" placeholder="Ej. Renta" aria-label="Gasto"><div class="pesos"><span>$</span><input class="c" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="Cuánto al mes"></div><button class="quitar" type="button" aria-label="Quitar">✕</button></div>`;
+  f.querySelector(".n").value=d.n||"";f.querySelector(".c").value=d.c||"";
+  f.querySelector(".quitar").onclick=()=>{f.remove();calc()};
+  f.addEventListener("input",calc);
+  return f;
+}
+const leerIng=()=>[...$("ingredientes").children].map(f=>{const q=s=>f.querySelector(s);return{n:q(".n").value,c:q(".c").value,u:q(".u").value}});
+const leerFijos=()=>[...$("fijos").children].map(f=>({n:f.querySelector(".n").value,c:f.querySelector(".c").value}));
+$("masIng").onclick=()=>{const f=filaIng();$("ingredientes").appendChild(f);f.querySelector(".n").focus()};
+$("masFijo").onclick=()=>{const f=filaFijo();$("fijos").appendChild(f);f.querySelector(".n").focus()};
+
+// ---- cálculo ----
+function cuentas(){
+  const ing=leerIng().reduce((s,m)=>{const c=num(m.c),u=num(m.u);return s+(c&&u?c/u:0)},0);
+  const fijos=leerFijos().reduce((s,m)=>s+num(m.c),0);
+  const dia=num($("dia").value),dias=num($("dias").value),precio=num($("precio").value);
+  const mes=dia*dias;
+  const fijoPz=mes?fijos/mes:0;
+  const costo=ing+fijoPz;
+  const deja=precio-costo;
+  const contrib=precio-ing;                 // lo que deja cada pieza antes de gastos fijos
+  const quedaMes=mes*contrib-fijos;
+  let equil=null;                           // null = nunca sale
+  if(contrib>0&&dias>0)equil=Math.ceil(fijos/contrib/dias-1e-9);
+  const sug=costo>0?Math.ceil(costo*(1+gan/100)-1e-9):0;
+  const sugMes=mes*(sug-ing)-fijos;
+  return{ing,fijos,dia,dias,precio,mes,fijoPz,costo,deja,contrib,quedaMes,equil,sug,sugMes};
+}
+function textos(){
+  const[s,p]=nombres();
+  document.querySelectorAll(".sg").forEach(e=>e.textContent=s);
+  document.querySelectorAll(".pl").forEach(e=>e.textContent=p);
+  document.querySelectorAll(".cu").forEach(e=>{const t=cu();e.textContent=/^C/.test(e.textContent)?t[0].toUpperCase()+t.slice(1):t});
+  document.querySelectorAll("#productos .opc").forEach(b=>b.classList.toggle("si",b.dataset.p===prod));
+  document.querySelectorAll("#ganancias .opc").forEach(b=>b.classList.toggle("si",+b.dataset.g===gan));
+  $("cajaOtro").hidden=prod!=="otro";
+}
+function calc(){
+  textos();
+  const c=cuentas(),[s,p]=nombres();
+  // renglones de ingredientes
+  [...$("ingredientes").children].forEach(f=>{
+    const cc=num(f.querySelector(".c").value),u=num(f.querySelector(".u").value),e=f.querySelector(".pz");
+    e.innerHTML=cc&&u?`${peso(cc)} ÷ ${ent(u)} = <b>${peso(cc/u)}</b> por ${esc(s)}`:cc?`Pon para ${cu()} ${esc(p)} te alcanza.`:"";
+  });
+  $("sumaIng").textContent=peso(c.ing);
+  $("sumaFijo").textContent=pesoR(c.fijos);
+  $("notaMes").textContent=c.mes?`Al mes vendes ${ent(c.mes)} ${nn(c.mes)} (${ent(c.dia)} × ${ent(c.dias)} días).`:"Pon cuántos vendes al día y cuántos días abres para sacar la cuenta del mes.";
+  pintar(c);
+  guardar();
+}
+function pintar(c){
+  const[s,p]=nombres();
+  $("costo").textContent=peso(c.costo);
+  // barra: de cada precio, cuánto es ingrediente, gasto fijo y ganancia (o pérdida)
+  const base=Math.max(c.precio,c.costo);
+  const partes=[["Ingredientes",c.ing,COL.ing],["Renta, sueldos y gastos",c.fijoPz,COL.fijo]];
+  if(c.precio>0)partes.push(c.deja>=0?["Te queda",c.deja,COL.gan]:["Pierdes",-c.deja,COL.per]);
+  const tot=base||1;
+  $("barra").innerHTML=partes.filter(x=>x[1]>0).map(x=>`<div style="width:${Math.min(100,x[1]/tot*100)}%;background:${x[2]}" title="${x[0]}"></div>`).join("");
+  $("ley").innerHTML=partes.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]}<b>${peso(x[1])}</b></span>`).join("");
+
+  // semáforo por pieza
+  const sem=$("semaforo");
+  if(!c.precio||!c.mes){
+    sem.className="semaforo medio";$("semEt").textContent=`Lo que de verdad te deja cada ${s}`;$("semV").textContent="—";
+    $("semP").textContent=!c.precio?`Pon a cuánto vendes cada ${s} (paso 4).`:"Pon cuántos vendes al día y cuántos días abres (paso 4).";
+  }else if(c.deja>=0.005){
+    sem.className="semaforo bien";$("semEt").textContent=`✅ Lo que de verdad te deja cada ${s}`;$("semV").textContent=peso(c.deja);
+    $("semP").textContent=`Con esto, de cada ${pp(c.precio)} que cobras: ${peso(c.ing)} son ingredientes, ${peso(c.fijoPz)} son renta y sueldos, y te quedan ${peso(c.deja)}.`;
+  }else if(c.deja>-0.005){
+    sem.className="semaforo medio";$("semEt").textContent=`😐 Cada ${s} no te deja nada`;$("semV").textContent=peso(0);
+    $("semP").textContent=`Con ${pp(c.precio)} sales tablas: ni ganas ni pierdes. Trabajas solo para pagar los gastos.`;
+  }else{
+    sem.className="semaforo mal";$("semEt").textContent=`⚠️ Pierdes en cada ${s}`;$("semV").textContent=peso(-c.deja);
+    $("semP").textContent=`Con esto, de cada ${pp(c.precio)} que cobras: ${peso(c.ing)} son ingredientes y ${peso(c.fijoPz)} son renta y sueldos. Te faltan ${peso(-c.deja)} que pones de tu bolsa en cada ${s}.`;
+  }
+
+  // mes
+  const mg=$("mesGan");
+  if(!c.mes||!c.precio){mg.textContent="—";mg.className="";$("mesEt").textContent="Lo que te queda al mes";$("mesIco").textContent="📅";$("mesDet").textContent="Completa el paso 4 para verlo.";}
+  else{
+    const gana=c.quedaMes>=0;
+    $("mesEt").textContent=gana?"Lo que te queda al mes":"Lo que pierdes al mes";$("mesIco").textContent=gana?"📅":"🔻";
+    mg.textContent=pesoR(Math.abs(c.quedaMes));mg.className=gana?"":"rojo";
+    $("mesDet").textContent=`${ent(c.mes)} ${nn(c.mes)} × ${peso(c.contrib)} (precio menos ingredientes) − ${pesoR(c.fijos)} de gastos fijos.`;
+  }
+
+  // equilibrio
+  const eq=$("equil");
+  if(!c.precio){eq.textContent="—";eq.className="";$("equilDet").textContent=`Pon a cuánto vendes cada ${s}.`;}
+  else if(c.contrib<=0){eq.textContent="Nunca sale";eq.className="rojo";$("equilDet").textContent=`Con ${pp(c.precio)} ni siquiera pagas los ingredientes (${peso(c.ing)}). Entre más vendas, más pierdes. Tienes que subir el precio.`;}
+  else if(!c.dias){eq.textContent="—";eq.className="";$("equilDet").textContent="Pon cuántos días abres al mes.";}
+  else{
+    eq.textContent=`${ent(c.equil)} ${nn(c.equil)}`;
+    const ok=c.dia>=c.equil;eq.className=ok?"":"rojo";
+    $("equilDet").textContent=c.fijos?`Hoy vendes ${ent(c.dia)}: ${ok?`vas ${ent(c.dia-c.equil)} arriba. 👍`:`te faltan ${ent(c.equil-c.dia)} al día.`}`:"No pusiste gastos fijos: con vender uno ya no pierdes.";
+  }
+
+  // precio sugerido
+  $("pHoy").textContent=c.precio?pp(c.precio):"—";
+  $("boxHoy").className="pbox "+(c.precio&&c.mes?(c.quedaMes>=0?"bien":"mal"):"");
+  $("sHoy").textContent=c.precio&&c.mes?(c.quedaMes>=0?`te deja ${pesoR(c.quedaMes)} al mes`:`pierdes ${pesoR(-c.quedaMes)} al mes`):"completa el paso 4";
+  $("pSug").textContent=c.sug?pesoR(c.sug):"—";
+  $("sSug").textContent=c.sug&&c.mes?(c.sugMes>=0?`te dejaría ${pesoR(c.sugMes)} al mes`:`perderías ${pesoR(-c.sugMes)} al mes`):`con ${gan}% de ganancia`;
+  $("notaSug").textContent=c.sug?`Tu costo real (${peso(c.costo)}) + ${gan}% = ${peso(c.costo*(1+gan/100))}, redondeado hacia arriba al peso. Cuenta hecha vendiendo lo mismo que hoy${c.mes?` (${ent(c.mes)} al mes)`:""}.`:"Pon tus ingredientes y ventas para calcularlo.";
+
+  $("whats").href="https://wa.me/?text="+encodeURIComponent(resumen(c));
+}
+function resumen(c){
+  const[s,p]=nombres();
+  let t=`Hice la cuenta de mis ${p}: cada ${s} me cuesta de verdad ${peso(c.costo)} (ingredientes + renta y sueldos).`;
+  if(c.precio&&c.mes){
+    t+=c.deja>=0?` Cobro ${pp(c.precio)} y me deja ${peso(c.deja)} por ${s}, ${pesoR(c.quedaMes)} al mes.`:` Cobro ${pp(c.precio)} y pierdo ${peso(-c.deja)} en cada ${s}.`;
+    if(c.equil!=null)t+=` Para no perder tengo que vender ${ent(c.equil)} al día.`;
+  }
+  if(c.sug)t+=` Precio sugerido: ${pesoR(c.sug)}.`;
+  return t+` Haz la tuya gratis: ${location.href.split("#")[0]}`;
+}
+$("productos").onclick=e=>{const b=e.target.closest(".opc");if(!b)return;prod=b.dataset.p;calc();if(prod==="otro")$("otroNom").focus()};
+$("ganancias").onclick=e=>{const b=e.target.closest(".opc");if(!b)return;gan=+b.dataset.g;calc()};
+["otroNom","dia","dias","precio"].forEach(id=>$(id).addEventListener("input",calc));
+
+// ---- guardar ----
+function guardar(){try{localStorage.setItem(GUARDA,JSON.stringify({prod,otro:$("otroNom").value,ing:leerIng(),fijos:leerFijos(),dia:$("dia").value,dias:$("dias").value,precio:$("precio").value,gan}))}catch(e){}}
+const EJEMPLO={prod:"tacos",otro:"",
+  ing:[{n:"Carne",c:1000,u:250},{n:"Tortillas (1 kilo)",c:30,u:30},{n:"Salsa y verdura",c:150,u:150},{n:"Plato y servilleta",c:100,u:100}],
+  fijos:[{n:"Renta",c:8000},{n:"Sueldos",c:9000},{n:"Luz",c:1200},{n:"Gas",c:1800},{n:"Agua e internet",c:""},{n:"Otros",c:""}],
+  dia:100,dias:30,precio:15,gan:30};
+function cargar(g){
+  prod=PROD[g.prod]||g.prod==="otro"?g.prod:"tacos";gan=[20,30,40,50].includes(+g.gan)?+g.gan:30;
+  $("otroNom").value=g.otro||"";$("dia").value=g.dia||"";$("dias").value=g.dias||"";$("precio").value=g.precio||"";
+  $("ingredientes").innerHTML="";(g.ing&&g.ing.length?g.ing:[{}]).forEach(d=>$("ingredientes").appendChild(filaIng(d)));
+  $("fijos").innerHTML="";(g.fijos&&g.fijos.length?g.fijos:[{n:"Renta"},{n:"Sueldos"},{n:"Luz"},{n:"Gas"},{n:"Agua e internet"},{n:"Otros"}]).forEach(d=>$("fijos").appendChild(filaFijo(d)));
+}
+$("ejemplo").onclick=()=>{cargar(EJEMPLO);calc();$("resultado").scrollIntoView({behavior:"smooth"});toast("Ejemplo listo: así le va a una taquería")};
+$("borrar").onclick=()=>{if(!confirm("¿Borrar todos tus datos y empezar de nuevo?"))return;cargar({prod:"tacos",dias:30});calc();try{localStorage.removeItem(GUARDA)}catch(e){}window.scrollTo({top:0,behavior:"smooth"})};
+$("copiar").onclick=()=>{
+  const t=resumen(cuentas());
+  const ok=()=>toast("Copiado, pégalo donde quieras");
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>prompt("Copia esto:",t));else prompt("Copia esto:",t);
+};
+
+let g=null;try{g=JSON.parse(localStorage.getItem(GUARDA)||"null")}catch(e){}
+cargar(g||EJEMPLO);
+calc();
+})();
+</script>
+</body>
+</html>
