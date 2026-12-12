@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu página web gratis con la IA de Nvidia</title>
+<meta name="description" content="Los pasos para hacer la página web de tu negocio con Nemotron, la IA de Nvidia, y el mensaje listo para copiar.">
+<style>
+:root{--fondo:#0d1110;--tarj:#161c1a;--borde:#26302c;--txt:#eef3f0;--suave:#9aa8a2;--verde:#1fc95c;--verde2:#123C32;--rojo:#ff5a5a;--amar:#ffc93c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.envol{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:10px 0 6px}
+.chip{display:inline-block;background:var(--verde2);color:var(--verde);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;letter-spacing:.3px}
+h1{font-size:28px;line-height:1.15;margin:12px 0 8px}
+h1 b{color:var(--verde)}
+.sub{color:var(--suave);margin:0 0 6px}
+.priv{font-size:13px;color:var(--suave);margin-top:8px}
+.paso{background:var(--tarj);border:1px solid var(--borde);border-radius:18px;padding:18px 16px;margin-top:16px}
+.paso h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#062012;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ayuda{color:var(--suave);font-size:14px;margin:2px 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:150px;resize:vertical;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);border-color:transparent}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 17px system-ui,sans-serif;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.btn.prin{background:var(--verde);color:#062012}
+.btn.sec{background:transparent;color:var(--verde);border:1px solid var(--verde)}
+.enlace{background:none;border:0;color:var(--verde);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0}
+.aviso{background:#2a2410;border:1px solid #4a3f14;color:#ffe08a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.aviso.bien{background:#10261b;border-color:#1b5a34;color:#a8f0c2}
+.error{background:#2a1212;border-color:#552020;color:#ffb3b3}
+/* pasos dibujados del celular */
+.tira{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin:0 -4px}
+.tira::-webkit-scrollbar{height:6px}.tira::-webkit-scrollbar-thumb{background:var(--borde);border-radius:9px}
+.pcel{flex:0 0 200px;scroll-snap-align:start}
+.cel{background:#0a0e0d;border:2px solid #34403b;border-radius:22px;padding:10px 9px 12px;height:250px;position:relative;overflow:hidden}
+.cel:before{content:"";display:block;width:46px;height:5px;border-radius:9px;background:#34403b;margin:0 auto 8px}
+.pant{background:#f3f5f4;border-radius:12px;height:212px;padding:8px;color:#1d2522;font-size:11px;position:relative;overflow:hidden}
+.barra-b{display:flex;align-items:center;gap:6px;background:#fff;border-radius:99px;padding:6px 8px;box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:11px;color:#667}
+.barra-b .foto{margin-left:auto;width:20px;height:20px;border-radius:50%;background:#5b7cfa;color:#fff;display:grid;place-items:center;font-weight:800;font-size:11px}
+.mapa{height:120px;margin-top:8px;border-radius:10px;background:repeating-linear-gradient(45deg,#dfe9e3 0 10px,#e8f0eb 10px 20px);position:relative}
+.mapa:after{content:"📍";position:absolute;left:46%;top:36%;font-size:22px}
+.menu{background:#fff;border-radius:10px;padding:6px;margin-top:8px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.menu div{padding:6px 6px;border-radius:7px;color:#445}
+.boton-g{display:inline-block;background:#e7eefc;color:#1a56d6;border-radius:99px;padding:6px 10px;font-weight:700;margin:3px 2px}
+.toca{outline:3px solid var(--verde);outline-offset:1px;position:relative;animation:lat 1.4s infinite;border-radius:8px}
+@keyframes lat{0%,100%{outline-color:var(--verde)}50%{outline-color:rgba(31,201,92,.25)}}
+.dedo{position:absolute;background:var(--verde);color:#062012;font-weight:800;font-size:11px;border-radius:99px;padding:3px 8px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2}
+.pcel p{margin:8px 2px 0;font-size:14px}
+.pcel p b{color:var(--verde)}
+.pegar{display:flex;gap:8px}
+.pegar input{flex:1}
+.pegar button{flex:none;background:#0f1513;border:1px solid var(--verde);color:var(--verde);border-radius:12px;padding:0 14px;font:700 14px system-ui,sans-serif;cursor:pointer}
+#resultado{display:none}
+.lienzo{display:block;width:100%;height:auto;border-radius:12px;background:#fff;margin-top:6px}
+.tarjeta-prev{max-width:420px;margin:0 auto}
+.qr-chico{display:block;width:220px;max-width:70%;margin:6px auto 0;border-radius:12px;background:#fff}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acc .btn{margin-top:0;flex:1 1 100%}
+.mini{flex:1;background:#0f1513;border:1px solid var(--borde);color:var(--txt);border-radius:10px;padding:11px 6px;font-size:14px;cursor:pointer;text-align:center;text-decoration:none}
+.wa{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#06210f;text-decoration:none;font-weight:800;border-radius:12px;padding:13px;font-size:16px}
+.msj{width:100%;min-height:140px;margin-top:6px;font-size:15px}
+.consejos li{margin:8px 0;color:var(--suave);font-size:14px}
+.consejos b{color:var(--txt)}
+footer{text-align:center;color:var(--suave);font-size:13px;margin-top:28px}
+footer b{color:var(--txt)}
+.toast{white-space:nowrap;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--verde);color:#062012;font-weight:700;padding:11px 18px;border-radius:99px;transition:transform .3s;z-index:20}
+.toast.si{transform:translateX(-50%) translateY(0)}
+#zonaImpr{display:none}
+@media print{
+  @page{size:letter;margin:8mm}
+  html,body{background:#fff}
+  .envol,.toast{display:none!important}
+  #zonaImpr{display:block}
+  #zonaImpr img{display:block;width:100%;max-height:96vh;object-fit:contain;margin:0 auto;page-break-inside:avoid}
+  #zonaImpr.tarjetas img{width:78%;max-height:46vh;margin:0 auto 6mm}
+}
+
+ol{padding-left:22px;margin:8px 0}ol li{margin:10px 0}
+.b{display:inline-block;background:#f3f5f4;color:#1d2522;border-radius:8px;padding:2px 9px;font-weight:700;font-size:14px}
+.paso a:not(.btn){color:var(--verde)}
+</style>
+</head>
+<body>
+<div class="envol">
+<header>
+  <span class="chip">GRATIS · SE HACE EN COMPUTADORA</span>
+  <h1>Tu <b>página web</b> con la IA de Nvidia</h1>
+  <p class="sub">Llena tus datos, copia el mensaje y sigue los pasos. Funciona en Windows y en Mac, y no necesitas una computadora cara.</p>
+  <button class="btn sec" id="copiaLink">📋 Copiar este enlace para abrirlo en tu computadora</button>
+</header>
+
+<section class="paso">
+  <h2><span class="num">1</span> Arma tu mensaje</h2>
+  <p class="ayuda">Esto es lo que le vas a pedir a la IA. Lo que escribas se queda en esta página, no se manda a ningún lado.</p>
+  <label for="giro">¿Qué negocio tienes?</label>
+  <select id="giro"><option value="comida">Comida (restaurante, pasteles, tacos…)</option><option value="estetica">Estética, barbería o spa</option><option value="dentista">Dentista o consultorio</option><option value="casas">Venta o renta de casas</option><option value="otro">Otro negocio</option></select>
+  <label for="nombre">Nombre del negocio</label>
+  <input id="nombre" placeholder="Ej. Pastelería Lupita">
+  <label for="vende">Qué vendes y a cuánto</label>
+  <textarea id="vende"></textarea>
+  <div class="fila"><div><label for="pais">País</label><select id="pais"><option value="52">México (+52)</option><option value="1">Estados Unidos (+1)</option><option value="">Otro: lo pongo completo</option></select></div>
+  <div><label for="wa">Tu WhatsApp</label><input id="wa" inputmode="tel" placeholder="55 1234 5678"></div></div>
+  <label for="lugar">Dirección o zona, y tu horario</label>
+  <input id="lugar" placeholder="Ej. Centro de Puebla, lunes a sábado de 9 a 7">
+  <label for="msj">Tu mensaje, listo para copiar</label>
+  <textarea id="msj" class="msj" style="min-height:260px"></textarea>
+  <div class="aviso" id="falta"></div>
+  <button class="btn prin" id="copiaMsj">📋 Copiar mensaje</button>
+</section>
+
+<section class="paso">
+  <h2><span class="num">2</span> Saca tu clave gratis de Nvidia</h2>
+  <p class="ayuda">La clave es como una llave: deja que tu programa use la IA.</p>
+  <ol>
+    <li>Abre <a href="https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b" target="_blank" rel="noopener">la página de Nemotron en Nvidia</a>.</li>
+    <li>Toca <span class="b">Login</span> y crea tu cuenta con tu correo.</li>
+    <li>Busca el botón <span class="b">Generate API Key</span> (a veces dice <span class="b">Get API Key</span>) y cópiala.</li>
+    <li>Guárdala en un lugar seguro y no se la pases a nadie.</li>
+  </ol>
+</section>
+
+<section class="paso">
+  <h2><span class="num">3</span> Instala OpenCode</h2>
+  <p class="ayuda">Es el programa donde le escribes a la IA.</p>
+  <ol>
+    <li>Entra a <a href="https://opencode.ai/download" target="_blank" rel="noopener">opencode.ai/download</a>.</li>
+    <li>En la parte <b>Desktop</b>, elige la tuya:<br>· Windows: <span class="b">Windows (x64)</span><br>· Mac de 2020 en adelante (chip M1, M2…): <span class="b">macOS (Apple Silicon)</span><br>· Mac más viejita: <span class="b">macOS (Intel)</span></li>
+    <li>Abre el archivo que se bajó y sigue la instalación.</li>
+  </ol>
+</section>
+
+<section class="paso">
+  <h2><span class="num">4</span> Conecta la IA de Nvidia</h2>
+  <ol>
+    <li>En OpenCode elige <span class="b">Conectar proveedor</span>. También está en <span class="b">Ajustes</span>, en <span class="b">Proveedores</span>.</li>
+    <li>Escribe <b>nvidia</b> en <span class="b">Buscar proveedores</span> y elígelo.</li>
+    <li>Pega tu clave donde dice <span class="b">Clave API</span>.</li>
+    <li>Ahora ve a <span class="b">Seleccionar modelo</span>, busca <b>Nemotron 3 Ultra</b> y elígelo.</li>
+  </ol>
+  <div class="aviso">¿Te sale en inglés? Los botones son <b>Connect provider</b>, <b>API key</b> y <b>Select model</b>. Los nombres pueden cambiar un poco con cada versión.</div>
+</section>
+
+<section class="paso">
+  <h2><span class="num">5</span> Pídele tu página</h2>
+  <ol>
+    <li>Crea una carpeta en tu computadora, por ejemplo <b>mi-pagina</b>, y mete ahí las fotos de tu negocio. Ponles nombre claro, como <b>pastel-chocolate.jpg</b>, porque la IA se guía por el nombre.</li>
+    <li>En OpenCode toca <span class="b">Añadir proyecto</span> y elige esa carpeta.</li>
+    <li>Pega el mensaje del paso 1 y envíalo. Si te pide permiso para crear archivos en esa carpeta, acéptalo.</li>
+    <li>Cuando termine, abre la carpeta y dale doble clic a <b>index.html</b>. Esa es tu página.</li>
+    <li>Pídele cambios como se los pedirías a una persona: “pon las letras más grandes”, “cambia el color a rosa”.</li>
+  </ol>
+  <div class="aviso">Antes de publicarla, revisa tus precios y toca el botón de WhatsApp para ver que te llegue a ti.</div>
+</section>
+
+<section class="paso">
+  <h2><span class="num">6</span> Súbela a internet gratis</h2>
+  <ol>
+    <li>Abre <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">Netlify Drop</a> y crea una cuenta gratis para que tu página no se pierda.</li>
+    <li>Arrastra tu carpeta <b>mi-pagina</b> a la ventana.</li>
+    <li>Te da un enlace. Ponlo en tu Instagram, tu Facebook y tu WhatsApp.</li>
+  </ol>
+  <p class="ayuda">El enlace gratis trae el nombre de Netlify. Si quieres uno como tunegocio.com, ese nombre sí se paga aparte.</p>
+</section>
+
+<section class="paso">
+  <h2>💡 Bueno saberlo</h2>
+  <ul class="consejos">
+    <li><b>La clave gratis es de prueba y tiene límites.</b> Si va lento o se detiene, espera un poco y escríbele “continúa”.</li>
+    <li><b>No le pongas datos privados</b>, como listas de clientes, expedientes o contraseñas. Solo lo que ya enseñas al público.</li>
+    <li><b>Si Nemotron no responde</b>, OpenCode también trae otros modelos gratis en la misma lista. Usa el mismo mensaje.</li>
+  </ul>
+</section>
+<footer>Hecho por <b>@ia.con.hector</b></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const G={
+ comida:{que:"negocio de comida",ej:"Ej.\nPastel de chocolate $450\nPastel de tres leches $480\nGelatina $180",sec:"un menú con cada producto y su precio, y un botón de “Pedir por WhatsApp” en cada uno",col:"colores cálidos que den antojo"},
+ estetica:{que:"negocio de belleza",ej:"Ej.\nCorte $200\nTinte desde $800\nUñas $350",sec:"la lista de servicios con su precio, una galería de trabajos y un botón de “Agendar por WhatsApp”",col:"colores elegantes y suaves"},
+ dentista:{que:"consultorio",ej:"Ej.\nLimpieza $600\nResina desde $900\nBlanqueamiento $2,500",sec:"los servicios con su precio explicados en palabras sencillas, preguntas frecuentes y un botón de “Agendar cita por WhatsApp”",col:"colores claros que den confianza y limpieza"},
+ casas:{que:"negocio de venta y renta de casas",ej:"Ej.\nCasa 3 recámaras en Cholula $2,300,000\nDepa 2 recámaras en renta $9,500 al mes",sec:"una tarjeta por cada propiedad con foto, precio, zona y recámaras, y un botón de “Quiero verla” que abra WhatsApp",col:"colores sobrios y elegantes"},
+ otro:{que:"negocio",ej:"Ej.\nMi producto o servicio $500\nOtro producto $300",sec:"lo que vendo con sus precios y un botón de “Escríbeme por WhatsApp”",col:"colores que combinen con mi giro"}};
+function tel(){const d=$("wa").value.replace(/\D/g,"");const p=$("pais").value;if(!d)return"";return p&&d.length===10?p+d:d}
+function arma(){const g=G[$("giro").value];$("vende").placeholder=g.ej;
+ const n=$("nombre").value.trim()||"[NOMBRE DE TU NEGOCIO]",v=$("vende").value.trim()||"[QUÉ VENDES Y TUS PRECIOS]",w=tel()||"[TU WHATSAPP CON CLAVE DE PAÍS]",l=$("lugar").value.trim()||"[TU DIRECCIÓN O ZONA, Y TU HORARIO]";
+ $("msj").value=`Hazme la página web de mi ${g.que}. Se llama “${n}”.
+
+Lo que vendo y mis precios:
+${v}
+
+Dirección y horario: ${l}
+WhatsApp: ${w}
+
+Cómo la quiero:
+- De una sola hoja, en español y con palabras sencillas.
+- Arriba, el nombre del negocio, una frase corta y un botón grande de WhatsApp.
+- Después, ${g.sec}.
+- Al final, dirección, horario y otra vez el botón de WhatsApp.
+- Los botones abren https://wa.me/${w} con un mensaje ya escrito que diga qué me interesa.
+- Con ${g.col}. Que se vea perfecta en celular y que cargue rápido.
+- Usa las fotos que están en esta carpeta y guíate por el nombre de cada archivo. Si no hay, deja un espacio bonito para ponerlas después.
+- No inventes precios, reseñas, promociones ni datos que no te di.
+
+Guárdala en esta carpeta con el nombre index.html, con todo el diseño dentro de ese archivo. Cuando termines, dime en palabras sencillas cómo abrirla.`;
+ const f=[];if(!$("nombre").value.trim())f.push("nombre");if(!$("vende").value.trim())f.push("precios");if(tel().length<11)f.push("WhatsApp completo");if(!$("lugar").value.trim())f.push("dirección y horario");
+ $("falta").className="aviso"+(f.length?"":" bien");$("falta").textContent=f.length?"Te falta: "+f.join(", ")+".":"¡Listo! Ya tiene todos tus datos."}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("si");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("si"),1900)}
+async function copiar(t,m){try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity=0;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast(m)}
+["giro","nombre","vende","pais","wa","lugar"].forEach(i=>$(i).addEventListener("input",arma));
+$("copiaMsj").onclick=()=>copiar($("msj").value,"Mensaje copiado ✅");
+$("copiaLink").onclick=()=>copiar(location.href.split("#")[0],"Enlace copiado ✅");
+arma();
+</script>
+</body></html>
