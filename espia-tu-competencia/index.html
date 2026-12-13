@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4 mensajes para Muse: mira qué le funciona a tu competencia</title>
+<meta name="description" content="Los cuatro mensajes listos para copiar en Muse, la IA de Meta, y los pasos para empezar.">
+<style>
+:root{--fondo:#0d1110;--tarj:#161c1a;--borde:#26302c;--txt:#eef3f0;--suave:#9aa8a2;--verde:#1fc95c;--verde2:#123C32;--rojo:#ff5a5a;--amar:#ffc93c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.envol{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:10px 0 6px}
+.chip{display:inline-block;background:var(--verde2);color:var(--verde);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;letter-spacing:.3px}
+h1{font-size:28px;line-height:1.15;margin:12px 0 8px}
+h1 b{color:var(--verde)}
+.sub{color:var(--suave);margin:0 0 6px}
+.priv{font-size:13px;color:var(--suave);margin-top:8px}
+.paso{background:var(--tarj);border:1px solid var(--borde);border-radius:18px;padding:18px 16px;margin-top:16px}
+.paso h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#062012;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ayuda{color:var(--suave);font-size:14px;margin:2px 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;background:#0f1513;color:var(--txt);border:1px solid var(--borde);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:150px;resize:vertical;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);border-color:transparent}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 17px system-ui,sans-serif;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.btn.prin{background:var(--verde);color:#062012}
+.btn.sec{background:transparent;color:var(--verde);border:1px solid var(--verde)}
+.enlace{background:none;border:0;color:var(--verde);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0}
+.aviso{background:#2a2410;border:1px solid #4a3f14;color:#ffe08a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.aviso.bien{background:#10261b;border-color:#1b5a34;color:#a8f0c2}
+.error{background:#2a1212;border-color:#552020;color:#ffb3b3}
+/* pasos dibujados del celular */
+.tira{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin:0 -4px}
+.tira::-webkit-scrollbar{height:6px}.tira::-webkit-scrollbar-thumb{background:var(--borde);border-radius:9px}
+.pcel{flex:0 0 200px;scroll-snap-align:start}
+.cel{background:#0a0e0d;border:2px solid #34403b;border-radius:22px;padding:10px 9px 12px;height:250px;position:relative;overflow:hidden}
+.cel:before{content:"";display:block;width:46px;height:5px;border-radius:9px;background:#34403b;margin:0 auto 8px}
+.pant{background:#f3f5f4;border-radius:12px;height:212px;padding:8px;color:#1d2522;font-size:11px;position:relative;overflow:hidden}
+.barra-b{display:flex;align-items:center;gap:6px;background:#fff;border-radius:99px;padding:6px 8px;box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:11px;color:#667}
+.barra-b .foto{margin-left:auto;width:20px;height:20px;border-radius:50%;background:#5b7cfa;color:#fff;display:grid;place-items:center;font-weight:800;font-size:11px}
+.mapa{height:120px;margin-top:8px;border-radius:10px;background:repeating-linear-gradient(45deg,#dfe9e3 0 10px,#e8f0eb 10px 20px);position:relative}
+.mapa:after{content:"📍";position:absolute;left:46%;top:36%;font-size:22px}
+.menu{background:#fff;border-radius:10px;padding:6px;margin-top:8px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.menu div{padding:6px 6px;border-radius:7px;color:#445}
+.boton-g{display:inline-block;background:#e7eefc;color:#1a56d6;border-radius:99px;padding:6px 10px;font-weight:700;margin:3px 2px}
+.toca{outline:3px solid var(--verde);outline-offset:1px;position:relative;animation:lat 1.4s infinite;border-radius:8px}
+@keyframes lat{0%,100%{outline-color:var(--verde)}50%{outline-color:rgba(31,201,92,.25)}}
+.dedo{position:absolute;background:var(--verde);color:#062012;font-weight:800;font-size:11px;border-radius:99px;padding:3px 8px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2}
+.pcel p{margin:8px 2px 0;font-size:14px}
+.pcel p b{color:var(--verde)}
+.pegar{display:flex;gap:8px}
+.pegar input{flex:1}
+.pegar button{flex:none;background:#0f1513;border:1px solid var(--verde);color:var(--verde);border-radius:12px;padding:0 14px;font:700 14px system-ui,sans-serif;cursor:pointer}
+#resultado{display:none}
+.lienzo{display:block;width:100%;height:auto;border-radius:12px;background:#fff;margin-top:6px}
+.tarjeta-prev{max-width:420px;margin:0 auto}
+.qr-chico{display:block;width:220px;max-width:70%;margin:6px auto 0;border-radius:12px;background:#fff}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acc .btn{margin-top:0;flex:1 1 100%}
+.mini{flex:1;background:#0f1513;border:1px solid var(--borde);color:var(--txt);border-radius:10px;padding:11px 6px;font-size:14px;cursor:pointer;text-align:center;text-decoration:none}
+.wa{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#06210f;text-decoration:none;font-weight:800;border-radius:12px;padding:13px;font-size:16px}
+.msj{width:100%;min-height:140px;margin-top:6px;font-size:15px}
+.consejos li{margin:8px 0;color:var(--suave);font-size:14px}
+.consejos b{color:var(--txt)}
+footer{text-align:center;color:var(--suave);font-size:13px;margin-top:28px}
+footer b{color:var(--txt)}
+.toast{white-space:nowrap;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--verde);color:#062012;font-weight:700;padding:11px 18px;border-radius:99px;transition:transform .3s;z-index:20}
+.toast.si{transform:translateX(-50%) translateY(0)}
+#zonaImpr{display:none}
+@media print{
+  @page{size:letter;margin:8mm}
+  html,body{background:#fff}
+  .envol,.toast{display:none!important}
+  #zonaImpr{display:block}
+  #zonaImpr img{display:block;width:100%;max-height:96vh;object-fit:contain;margin:0 auto;page-break-inside:avoid}
+  #zonaImpr.tarjetas img{width:78%;max-height:46vh;margin:0 auto 6mm}
+}
+
+ol{padding-left:22px;margin:8px 0}ol li{margin:10px 0}
+.b{display:inline-block;background:#f3f5f4;color:#1d2522;border-radius:8px;padding:2px 9px;font-weight:700;font-size:14px}
+.paso a:not(.btn){color:var(--verde)}
+</style></head><body><div class="envol">
+<header><span class="chip">GRATIS · DESDE TU CELULAR</span><h1>Mira qué le funciona a <b>tu competencia</b></h1>
+<p class="sub">Llena tus datos y los mensajes se arman solos. Cópialos en Muse, la IA de Meta, uno por uno.</p></header>
+<section class="paso"><h2>📲 Primero, entra a Muse</h2><ol>
+<li>Busca <b>Muse</b>, de Meta, en App Store o Google Play. También puedes entrar desde <a href="https://muse.ai" target="_blank" rel="noopener">muse.ai</a>. Es para mayores de 18 años.</li>
+<li>Entra con tu cuenta. Si tu Instagram y tu Facebook están en el mismo Centro de cuentas, Meta los conecta solos.</li>
+<li>Si no aparecen, búscalos en <span class="b">Configuración</span>, en <span class="b">Conectores</span>.</li>
+<li>Pon tu Instagram como <b>cuenta profesional</b>. Es gratis y hace falta para que Muse vea tus estadísticas.</li></ol>
+<div class="aviso">Los nombres de los botones pueden cambiar un poco según tu celular.</div></section>
+<section class="paso"><h2>✍️ Tus datos</h2><p class="ayuda">Lo que escribas se queda en esta página, no se manda a ningún lado.</p>
+<label for="neg">¿Qué negocio tienes?</label><input id="neg" placeholder="Ej. pastelería, clínica dental, estética">
+<label for="zona">Tu ciudad o zona</label><input id="zona" placeholder="Ej. Puebla">
+<label for="cta">Tu Instagram</label><input id="cta" placeholder="Ej. @pasteleria.lupita" autocapitalize="none">
+<label for="riv">Negocios que quieras revisar (opcional)</label><input id="riv" placeholder="Ej. @negocio1, @negocio2" autocapitalize="none">
+<label for="vende">Qué quieres vender más este mes</label><input id="vende" placeholder="Ej. pasteles de boda">
+<div class="aviso" id="falta"></div></section>
+<section class="paso"><h2><span class="num">1</span> Tu competencia</h2><p class="ayuda">Te dice quién está creciendo y con qué videos.</p><textarea id="m1" class="msj" aria-label="Tu competencia"></textarea><button class="btn prin" data-c="m1">📋 Copiar mensaje 1</button></section>
+<section class="paso"><h2><span class="num">2</span> Tus últimos 20 videos</h2><p class="ayuda">Te dice cuáles te trajeron más gente.</p><textarea id="m2" class="msj" aria-label="Tus últimos 20 videos"></textarea><button class="btn prin" data-c="m2">📋 Copiar mensaje 2</button></section>
+<section class="paso"><h2><span class="num">3</span> Lo que te preguntan</h2><p class="ayuda">Cada pregunta repetida es un video que tu gente ya quiere ver.</p><textarea id="m3" class="msj" aria-label="Lo que te preguntan"></textarea><button class="btn prin" data-c="m3">📋 Copiar mensaje 3</button></section>
+<section class="paso"><h2><span class="num">4</span> Cinco guiones listos</h2><p class="ayuda">Mándalo en el mismo chat, después de los otros tres.</p><textarea id="m4" class="msj" aria-label="Cinco guiones listos"></textarea><button class="btn prin" data-c="m4">📋 Copiar mensaje 4</button></section>
+<section class="paso"><h2><span class="num">5</span> Que lo repita cada lunes</h2><p class="ayuda">Así ya no tienes que volver a pedirlo.</p><textarea id="m5" class="msj" aria-label="Que lo repita cada lunes"></textarea><button class="btn prin" data-c="m5">📋 Copiar mensaje 5</button></section>
+<section class="paso"><h2>💡 Para que te salga bien</h2><ul class="consejos">
+<li><b>Muse solo ve lo que tú puedes ver.</b> Revisa perfiles públicos. No entra a cuentas privadas ni ve los números internos de otros negocios.</li>
+<li><b>Pídele los enlaces.</b> Abre dos o tres y revisa que los números coincidan. Las IA a veces se equivocan.</li>
+<li><b>¿No encontró un perfil?</b> Escríbele tú los nombres de los negocios, o mándale el enlace del video.</li>
+<li><b>Toma la idea, no el video.</b> Cuéntala con tu negocio, tus fotos y tus palabras.</li>
+<li><b>Lo básico es gratis.</b> Los planes de pago son opcionales.</li>
+<li><b>Cuida tus datos.</b> No le pases contraseñas ni listas de clientes. En <span class="b">Configuración</span>, en <span class="b">Controles de datos</span>, puedes apagar el uso de tus conversaciones para entrenar la IA.</li></ul></section>
+<footer>Hecho por <b>@ia.con.hector</b></footer></div><div class="toast" id="toast"></div>
+<script>
+const $=i=>document.getElementById(i),v=(i,d)=>$(i).value.trim()||d;
+function arma(){const n=v("neg","[TU NEGOCIO]"),z=v("zona","[TU CIUDAD]"),c=v("cta","[TU INSTAGRAM]"),r=$("riv").value.trim(),q=v("vende","[LO QUE QUIERES VENDER MÁS]");
+$("m1").value=`Tengo un negocio de ${n} en ${z}. Busca en Instagram cinco perfiles públicos de negocios como el mío que se vean más activos y estén creciendo.${r?` Incluye estos: ${r}.`:""}
+
+De cada uno dime:
+1. Su nombre de usuario y cuántos seguidores tiene hoy.
+2. Sus tres videos recientes con más vistas, con el enlace y las vistas.
+3. Qué dice o enseña en los primeros tres segundos de cada video.
+4. Por qué crees que funcionó, en una frase sencilla.
+
+Al final dime qué tres ideas se repiten entre ellos. Si un dato no lo puedes ver, escribe “no lo pude ver”. No inventes números.`;
+$("m2").value=`Mira mis últimos 20 videos de Instagram en ${c} y sus estadísticas.
+
+Hazme una tabla con: tema, primera frase, vistas, veces guardado, veces compartido y seguidores que me trajo.
+Después dime cuáles tres me trajeron más seguidores, qué tienen en común y cuáles tres debo dejar de hacer.
+Explícamelo con palabras sencillas. Si un dato no aparece, dímelo y no lo inventes.`;
+$("m3").value=`Lee los comentarios de mis publicaciones recientes en ${c} y junta las preguntas que más se repiten.
+
+Hazme una lista ordenada de la más repetida a la menos repetida, con cuántas veces apareció cada una y un ejemplo escrito tal como lo puso la persona.
+Junta las que preguntan lo mismo con otras palabras. No contestes ningún comentario, solo haz la lista.`;
+$("m4").value=`Con lo que encontraste de mi competencia, de mis videos y de las preguntas de mi gente, escríbeme cinco guiones de video para mi negocio de ${n}. Este mes quiero vender más ${q}.
+
+Cada guion debe durar unos 30 segundos y traer:
+1. Primera frase que detenga a la gente.
+2. Qué digo, frase por frase, con palabras de todos los días.
+3. Qué enseño en cámara con mi celular.
+4. Cómo cierro para que me escriban.
+
+No copies las frases de otros negocios. No inventes precios, promociones ni resultados.`;
+$("m5").value=`Cada lunes a las 8 de la mañana repite estos cuatro encargos: mi competencia, mis últimos 20 videos, las preguntas de mis comentarios y cinco guiones nuevos.
+Dime qué cambió desde la semana pasada y no repitas guiones. Avísame aquí cuando esté listo. No publiques ni contestes nada por mí.`;
+const f=[["neg","tu negocio"],["zona","tu ciudad"],["cta","tu Instagram"],["vende","qué quieres vender"]].filter(([i])=>!$(i).value.trim()).map(x=>x[1]);
+$("falta").className="aviso"+(f.length?"":" bien");$("falta").textContent=f.length?"Te falta: "+f.join(", ")+".":"¡Listo! Tus cinco mensajes ya tienen tus datos."}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("si");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("si"),1900)}
+async function copiar(t){try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity=0;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast("Mensaje copiado ✅")}
+["neg","zona","cta","riv","vende"].forEach(i=>$(i).addEventListener("input",arma));
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>copiar($(b.dataset.c).value));arma();
+</script></body></html>
